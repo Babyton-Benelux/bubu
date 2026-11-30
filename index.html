@@ -719,7 +719,7 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 </div></div>
 <p class="note" data-i="note"></p>
 <p class="foot"><button class="linkb" id="privBtn" data-i="privLink"></button> · <button class="linkb" id="cookieBtn" data-i="cookieLink"></button></p>
-<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 59</p>
+<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 60</p>
 <div class="cbar" id="cbar" hidden role="region" aria-label="Cookies"><p data-i="cText"></p><div class="ctl"><button class="btn small" id="cNo" data-i="cNo"></button><button class="btn" id="cYes" data-i="cYes"></button></div><button class="linkb" id="cMore" data-i="privLink"></button></div>
 <div class="modal" id="privm" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="sheet priv">
   <button class="x" id="privX" aria-label="Sluiten">&times;</button>
@@ -1299,7 +1299,7 @@ $('whoList').addEventListener('click',e=>{const b=e.target.closest('.who-kid');i
 $('whoEdit').addEventListener('click',openKids);
 $('stLang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('start').classList.contains('go'))return;L=b.dataset.l;raw.set('bt-lang',L);applyLang();
   /* na de taalkeuze: Bubu vliegt binnen, schrijft BuBu, met geluid (na een tik mag dat op elke gsm) */
-  $('start').classList.add('go');initAudio();  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('start').classList.add('go');try{startSnd.currentTime=0;startSnd.play().catch(()=>{})}catch(e){}initAudio();  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(()=>{$('start').hidden=true;if(!KIDS.length){openWho();openKids()}else openWho()},rm?400:3500)});
 function switchKid(id){
   if(tick){stop();left=TOTAL}
@@ -1391,6 +1391,8 @@ function whoosh(tm,d,vol,f0,f1){if(!noiseBuf)noise(tm,.001,0.0001,1000);const sr
   g.gain.setValueAtTime(.0001,tm);g.gain.exponentialRampToValueAtTime(vol,tm+d*.45);g.gain.exponentialRampToValueAtTime(.0001,tm+d);src.connect(f);f.connect(g);g.connect(ac.destination);src.start(tm);src.stop(tm+d+.05)}
 function plop(tm,m){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(mf(m+5),tm);o.frequency.exponentialRampToValueAtTime(mf(m),tm+.07);
   g.gain.setValueAtTime(.0001,tm);g.gain.exponentialRampToValueAtTime(.6,tm+.01);g.gain.exponentialRampToValueAtTime(.0001,tm+.3);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+.3)}
+/* het startgeluid als gewoon geluidsbestand: speelt op elke gsm na een tik */
+const startSnd=new Audio('snd/start.mp3');startSnd.preload='auto';startSnd.setAttribute('playsinline','');
 function splashSound(){
   const t0=performance.now();
   const play=()=>{const late=(performance.now()-t0)/1000;if(late>1)return;const s0=ac.currentTime-late;
@@ -1401,7 +1403,6 @@ function splashSound(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     if(ac.state==='running')play();else ac.resume().then(()=>{if(ac.state==='running')play()}).catch(()=>{})}catch(e){}
 }
-splashSound();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
