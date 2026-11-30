@@ -581,6 +581,26 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 @keyframes waitBob{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -10px;rotate:3deg}}
 @keyframes waitBlink{0%,44%,52%,100%{scale:1 1}48%{scale:1.04 .86}}
 @media(prefers-reduced-motion:reduce){.st-wait{animation:none}}
+
+/* namen van de kindjes op hetzelfde blauwe startscherm, verschijnen bij de pling */
+.start{align-content:center;overflow:auto}
+.st-who{display:none;justify-items:center;gap:14px;width:min(340px,100%);margin-top:4px}
+.start.go .st-who{display:grid;visibility:hidden}
+.start.go .st-lang{display:none}
+.start.ready .st-who{visibility:visible;animation:stFade .45s ease-out both}
+.start.ready .st-lang{display:none}
+.start.ready .st-wait{display:none}
+.start.ready .st-bubu{animation:none!important;opacity:1;transform:translate(0,-105px)}
+.start.ready .st-word span{animation:none!important;opacity:1;transform:none}
+.st-who h2{font:800 24px 'Nunito Sans',sans-serif;color:#fff;margin:0}
+.st-who .who-list{width:100%}
+.st-who .who-kid{border-color:#07356B;box-shadow:3px 4px 0 #002f63}
+.st-who .who-kid:nth-child(n){animation:stFade .4s ease-out both}
+.st-who .who-kid:nth-child(2){animation-delay:.12s}.st-who .who-kid:nth-child(3){animation-delay:.24s}
+.st-who #whoEdit{background:transparent;color:#fff;border:2px solid #fff;box-shadow:2px 3px 0 #002f63}
+.start.ready .st-stage{height:240px}
+.start.ready{gap:6px}
+.start.ready .st-logo{animation:none}
 </style>
 </head>
 <body>
@@ -589,12 +609,11 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
   <img class="st-logo" src="img/logo.png" alt="Babyton Natural Care">
   <div class="st-stage"><img class="st-wait" src="img/m-rood.png" alt=""><div class="st-word" aria-label="BuBu"><span>B</span><span>u</span><span>B</span><span>u</span></div><img class="st-bubu" src="img/m-rood.png" alt=""></div>
   <div class="st-lang" id="stLang"><button data-l="nl">Nederlands</button><button data-l="fr">Français</button></div>
-</div>
-<div class="who" id="who" hidden role="dialog" aria-labelledby="whoT">
-  <img class="who-logo" src="img/logo.png" alt="Babyton Natural Care">
-  <h2 id="whoT"></h2>
-  <div class="who-list" id="whoList"></div>
-  <button class="btn ghost" id="whoEdit"></button>
+  <div class="st-who" id="who" aria-labelledby="whoT">
+    <h2 id="whoT"></h2>
+    <div class="who-list" id="whoList"></div>
+    <button class="btn ghost" id="whoEdit"></button>
+  </div>
 </div>
 <div class="bubudock" aria-hidden="true"><img src="img/m-rood.png" alt=""><span>BuBu</span></div>
 <div class="wrap">
@@ -719,7 +738,7 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 </div></div>
 <p class="note" data-i="note"></p>
 <p class="foot"><button class="linkb" id="privBtn" data-i="privLink"></button> · <button class="linkb" id="cookieBtn" data-i="cookieLink"></button></p>
-<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 60</p>
+<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 61</p>
 <div class="cbar" id="cbar" hidden role="region" aria-label="Cookies"><p data-i="cText"></p><div class="ctl"><button class="btn small" id="cNo" data-i="cNo"></button><button class="btn" id="cYes" data-i="cYes"></button></div><button class="linkb" id="cMore" data-i="privLink"></button></div>
 <div class="modal" id="privm" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="sheet priv">
   <button class="x" id="privX" aria-label="Sluiten">&times;</button>
@@ -1286,12 +1305,17 @@ function renderKids(){
 /* start → taal → wie poetst → app */
 function openWho(){
   if(tick){stop();exitFull()}
+  fillWho();
+  /* zelfde blauwe startscherm: BuBu staat er al, de namen verschijnen */
+  const st=$('start');st.hidden=false;st.classList.add('go','ready');window.scrollTo(0,0);
+}
+function fillWho(){
   $('whoT').textContent=t('whoT');$('whoEdit').textContent=t('whoEdit');
   $('whoList').innerHTML=KIDS.map(k=>`<button class="who-kid" data-k="${k.id}"><img src="img/m-${k.m}.png" alt=""><span><b>${k.n?esc(k.n):ageTxt(k)}</b>${k.n?`<small>${ageTxt(k)}</small>`:''}</span></button>`).join('');
-  $('who').hidden=false;
 }
+function showWhoAfterPing(){openWho();if(!KIDS.length)openKids()}
 function enterApp(){
-  $('who').hidden=true;$('start').hidden=true;window.scrollTo(0,0);
+  $('start').hidden=true;window.scrollTo(0,0);
   if(raw.get('bt-consent',null)===null)setTimeout(()=>{$('cbar').hidden=false},700);
   setTimeout(checkMonthCard,900);
 }
@@ -1299,8 +1323,8 @@ $('whoList').addEventListener('click',e=>{const b=e.target.closest('.who-kid');i
 $('whoEdit').addEventListener('click',openKids);
 $('stLang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('start').classList.contains('go'))return;L=b.dataset.l;raw.set('bt-lang',L);applyLang();
   /* na de taalkeuze: Bubu vliegt binnen, schrijft BuBu, met geluid (na een tik mag dat op elke gsm) */
-  $('start').classList.add('go');try{startSnd.currentTime=0;startSnd.play().catch(()=>{})}catch(e){}initAudio();  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>{$('start').hidden=true;if(!KIDS.length){openWho();openKids()}else openWho()},rm?400:3500)});
+  fillWho();$('start').classList.add('go');try{startSnd.currentTime=0;startSnd.play().catch(()=>{})}catch(e){}initAudio();  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(showWhoAfterPing,rm?300:3050)});
 function switchKid(id){
   if(tick){stop();left=TOTAL}
   ACTIVE=id;raw.set('bt-active',id);
@@ -1340,7 +1364,7 @@ const EYES={rood:[[43.9,42.9,6.5,11.7],[56,42.7,6.5,11.7]],blauw:[[40.2,37.2,9.3
 const AR={rood:300/244,blauw:232/300,geel:295/300,groen:300/252,oranje:239/300,roze:237/300};
 let peekBusy=false;
 function peek(){
-  if(peekBusy||document.hidden||!$('share').hidden||!$('kidsm').hidden||!$('start').hidden||!$('who').hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(peekBusy||document.hidden||!$('share').hidden||!$('kidsm').hidden||!$('start').hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   peekBusy=true;
   const m=MONS[Math.floor(Math.random()*MONS.length)].f,side=Math.random()<.5?'left':'right',top=Math.round(innerHeight*(.32+Math.random()*.45));
   const src=`img/m-${m}.png`,mask=EYES[m].map(([x,y,rx,ry])=>`radial-gradient(ellipse ${rx*1.15}% ${ry*1.15}% at ${x}% ${y}%,#000 92%,transparent 100%)`).join(',');
