@@ -706,7 +706,7 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 </div></div>
 <p class="note" data-i="note"></p>
 <p class="foot"><button class="linkb" id="privBtn" data-i="privLink"></button> · <button class="linkb" id="cookieBtn" data-i="cookieLink"></button></p>
-<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 55</p>
+<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 56</p>
 <div class="cbar" id="cbar" hidden role="region" aria-label="Cookies"><p data-i="cText"></p><div class="ctl"><button class="btn small" id="cNo" data-i="cNo"></button><button class="btn" id="cYes" data-i="cYes"></button></div><button class="linkb" id="cMore" data-i="privLink"></button></div>
 <div class="modal" id="privm" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="sheet priv">
   <button class="x" id="privX" aria-label="Sluiten">&times;</button>
@@ -1370,7 +1370,23 @@ function applyLang(){
 
 applyLang();
 const h=location.hash.slice(1);show(TABS.includes(h)?h:'poetsen');
-/* elke start: animatie en taalkeuze */
+/* elke start: animatie en taalkeuze, met een zoef van Bubu en een plopje per letter */
+function whoosh(tm,d,vol,f0,f1){if(!noiseBuf)noise(tm,.001,0.0001,1000);const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.Q.value=1.4;
+  f.frequency.setValueAtTime(f0,tm);f.frequency.exponentialRampToValueAtTime(f1,tm+d*.6);f.frequency.exponentialRampToValueAtTime(f0*1.3,tm+d);
+  g.gain.setValueAtTime(.0001,tm);g.gain.exponentialRampToValueAtTime(vol,tm+d*.45);g.gain.exponentialRampToValueAtTime(.0001,tm+d);src.connect(f);f.connect(g);g.connect(ac.destination);src.start(tm);src.stop(tm+d+.05)}
+function plop(tm,m){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(mf(m+5),tm);o.frequency.exponentialRampToValueAtTime(mf(m),tm+.07);
+  g.gain.setValueAtTime(.0001,tm);g.gain.exponentialRampToValueAtTime(.35,tm+.01);g.gain.exponentialRampToValueAtTime(.0001,tm+.28);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+.3)}
+function splashSound(){
+  const t0=performance.now();
+  const play=()=>{const late=(performance.now()-t0)/1000;if(late>1)return;const s0=ac.currentTime-late;
+    whoosh(Math.max(ac.currentTime,s0+.4),1.5,.22,300,2600);
+    [1.15,1.4,1.65,1.9].forEach((d,i)=>plop(s0+d,[72,76,79,84][i]));
+    whoosh(s0+2.35,.7,.12,500,1800);
+    [84,88,91].forEach((m,i)=>tone(mf(m),s0+3.05+i*.07,.5,'sine',.08))};
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='running')play();else ac.resume().then(()=>{if(ac.state==='running')play()}).catch(()=>{})}catch(e){}
+}
+splashSound();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
