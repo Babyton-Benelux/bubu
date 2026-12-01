@@ -601,6 +601,13 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 .start.ready .st-stage{height:240px}
 .start.ready{gap:6px}
 .start.ready .st-logo{animation:none}
+
+/* maandnavigatie: vorige maand / volgende maand duidelijk zichtbaar */
+.calhead{justify-content:center!important;gap:10px!important;flex-wrap:nowrap}
+.mnav{min-height:44px;padding:0 14px;border:2px solid #07356B;background:#fff;color:#07356B;font:800 15px 'Nunito Sans',sans-serif;border-radius:24px 18px 26px 16px/18px 26px 16px 24px;box-shadow:2px 3px 0 #07356B;cursor:pointer;white-space:nowrap;text-transform:capitalize}
+.mnav:active{transform:translate(2px,3px);box-shadow:none}
+.mnav:disabled{visibility:hidden}
+.calhead h3#mname{margin:0;text-align:center;font-size:17px;padding:6px 14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -688,7 +695,7 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 <div class="view" id="v-stickers" hidden>
   <section style="margin-top:8px">
     <h2 id="calTitleH"></h2>
-    <div class="calhead"><h3 id="mname"></h3><div class="nav"><button id="prev">&lsaquo;</button><button id="next">&rsaquo;</button></div></div>
+    <div class="calhead"><button class="mnav" id="prev"></button><h3 id="mname"></h3><button class="mnav" id="next"></button></div>
     <div class="cal" id="cal"></div>
     <div class="stats" id="stats"></div>
     <p class="legend" data-i="calLegend"></p>
@@ -738,7 +745,7 @@ body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
 </div></div>
 <p class="note" data-i="note"></p>
 <p class="foot"><button class="linkb" id="privBtn" data-i="privLink"></button> · <button class="linkb" id="cookieBtn" data-i="cookieLink"></button></p>
-<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 61</p>
+<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 62</p>
 <div class="cbar" id="cbar" hidden role="region" aria-label="Cookies"><p data-i="cText"></p><div class="ctl"><button class="btn small" id="cNo" data-i="cNo"></button><button class="btn" id="cYes" data-i="cYes"></button></div><button class="linkb" id="cMore" data-i="privLink"></button></div>
 <div class="modal" id="privm" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="sheet priv">
   <button class="x" id="privX" aria-label="Sluiten">&times;</button>
@@ -1062,10 +1069,15 @@ function renderCal(){
   const isNow=vy===today.getFullYear()&&vm===today.getMonth(),max=isNow?today.getDate()*2:days*2;
   $('stats').innerHTML=`<div class="stat"><b>${tot}</b><span>${t('of')} ${max}</span></div><div class="stat"><b>${full}</b><span>${t('fullDays')}</span></div><div class="stat"><b>${best}</b><span>${t('streak')}</span></div>`;
   $('next').disabled=isNow;
+  {const mn=(y,m)=>new Date(y,m,1).toLocaleDateString(t('locale'),{month:'short'}).replace('.','');
+   $('prev').innerHTML='&lsaquo; '+mn(vy,vm-1);$('next').innerHTML=mn(vy,vm+1)+' &rsaquo;'}
   $('demo').innerHTML='';
 }
 $('prev').addEventListener('click',()=>{vm--;if(vm<0){vm=11;vy--}renderCal()});
 $('next').addEventListener('click',()=>{vm++;if(vm>11){vm=0;vy++}renderCal()});
+/* vegen over de kalender: naar vorige of volgende maand */
+{let sx=null,sy=0;const c=$('cal');c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ c.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx>0)$('prev').click();else if(!$('next').disabled)$('next').click()}})}
 
 /* tandpasta per leeftijd */
 const AGES=[
