@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuBu</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light only">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BuBu">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: zacht, rustig en speels: Babyton visual guideline (Benelux, nov 2026)
+   IDEA: een badkamerspiegel met stickerkalender, weer en tandjeskaart; de app is het ritueel zelf
+   PICTURE: poetsscherm met animatie; Hero in het weer; melkgebit zoals je in het mondje kijkt
+   COLOUR and TYPE: wit + navy #07356B tekst, logoblauw #0054A6, zachte collectietinten; Nunito Sans voor alle tekst (Babyton-huisletter)
+   LAYOUT: één kolom met drie tabs: Poetsen, Weer, Tandjes; knoppen als pil met navy rand */
+:root{color-scheme:light;
+--bg:light-dark(#ffffff,#0b1830);--ink:light-dark(#07356B,#eef4ff);--mut:light-dark(rgba(7,53,107,.75),#a9b9d6);
+--logo:#0054A6;--site:light-dark(#1E5FAB,#7fb2ee);--navy:light-dark(#07356B,#eef4ff);
+--grey:light-dark(#F3F3F3,#16213a);--lblue:light-dark(#ECF5FE,#13284d);--sage:light-dark(#E6EDE1,#1f2c22);--lilac:light-dark(#EEE9F7,#262140);--cream:light-dark(#F9F4D1,#35321a);--pink:light-dark(#F6DED6,#3a2621);
+--line:light-dark(#dbe4ef,#24395f);--card:light-dark(#ffffff,#102446);--blue:var(--logo);--blue2:var(--lblue)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Nunito Sans',sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance;color:var(--navy)}
+.play{font-family:'Nunito Sans',sans-serif;font-weight:800;letter-spacing:-.01em}
+.wrap{max-width:720px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+header h1{display:flex;align-items:center;gap:10px;font-size:22px}
+.logo{height:44px;width:auto;display:block}
+.appname{display:flex;align-items:center;gap:6px;font-size:30px;color:var(--navy)}
+.appname img{height:34px;width:auto}
+.lang{display:flex;gap:4px}
+.lang button{min-width:48px;min-height:38px;border-radius:41px;border:2px solid var(--line);background:var(--bg);color:var(--mut);font:700 14px 'Nunito Sans',sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{border-color:var(--navy);color:var(--navy);background:var(--lblue)}
+.kids{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kid{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:41px;min-height:48px;padding:4px 14px 4px 6px;font:400 15px 'Nunito Sans',sans-serif;cursor:pointer}
+.kid img{width:36px;height:36px;object-fit:contain}
+.kid[aria-pressed=true]{border-color:var(--navy);background:var(--lblue);font-weight:700}
+.kidedit{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;transform:rotate(6deg)}
+.kmlist{display:grid;gap:12px}
+.kmrow{border:2px solid var(--line);border-radius:20px;padding:12px;display:grid;gap:10px}
+.kmav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 2px}
+.kmav button{aspect-ratio:1;width:100%;border-radius:16px 12px 18px 10px;border:2px solid transparent;background:var(--grey);padding:4px;cursor:pointer;transition:transform .15s}
+.kmav button:nth-child(odd){transform:rotate(-4deg)}.kmav button:nth-child(even){transform:rotate(3deg)}
+.kmav button[aria-pressed=true]{border-color:var(--navy);background:var(--lblue);box-shadow:2px 3px 0 #07356B;transform:scale(1.14) rotate(-2deg);z-index:1}
+.kmav img{width:100%;height:100%;object-fit:contain}
+.kmdate{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kmdate select{font:16px 'Nunito Sans',sans-serif;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.kmname{font:16px 'Nunito Sans',sans-serif;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.kid .kn{font-weight:inherit}.kid small{font-size:12px;color:var(--mut);margin-left:2px}
+.kmrm{margin-left:auto;border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px;cursor:pointer;font:400 14px 'Nunito Sans',sans-serif}
+.more{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#ECF5FE!important;transform:rotate(-1.5deg)}
+.more::before{content:'';width:26px;height:26px;background:url(/img/m-geel.png) center/contain no-repeat}
+.agehint{font-size:14px;color:var(--mut);margin:0 0 10px}
+.tabs{display:flex;background:var(--grey);border-radius:41px;padding:4px;margin-bottom:16px;gap:4px}
+.tabs button{flex:1;padding:0 4px!important;border:2px solid transparent;background:none;font:400 16px 'Nunito Sans',sans-serif;color:var(--mut);min-height:44px;padding:0 10px;border-radius:41px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--navy);border-color:var(--navy);font-weight:700}
+#t-poetsen[aria-selected=true]{background:var(--lblue)}
+#t-seizoen[aria-selected=true]{background:var(--cream)}
+#t-stickers[aria-selected=true]{background:var(--pink);transform:rotate(1.6deg)}
+#t-tandjes[aria-selected=true]{background:var(--lilac)}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--site);outline-offset:2px}
+.view[hidden]{display:none}
+.stage{background:var(--lblue);color:var(--navy);border-radius:28px;padding:16px;display:grid;gap:12px;position:relative;overflow:hidden}
+.stage.sun{background:var(--cream);justify-items:center;padding:18px 18px 22px}
+.scene{position:relative;width:100%;aspect-ratio:3/2;border-radius:20px;overflow:hidden;box-shadow:0 2px 0 rgba(7,53,107,.08)}
+#sky,#sky svg{position:absolute;inset:0;width:100%;height:100%}
+.hero{position:absolute;left:50%;bottom:4%;height:66%;width:auto;transform:translateX(-50%);animation:heroJump 3s ease-in-out infinite}
+@keyframes heroJump{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
+.wxb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+.wxb button{display:grid;justify-items:center;align-content:start;gap:2px;border:2px solid transparent;background:#fff;border-radius:20px;padding:8px 2px;min-height:84px;cursor:pointer;font:400 12px 'Nunito Sans',sans-serif;color:#07356B}
+.wxb button svg{width:40px;height:40px}
+.wxb button[aria-pressed=true]{border-color:#07356B;background:#ECF5FE;font-weight:700}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(230px)}}
+@keyframes drift{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+@keyframes blow{from{transform:translateX(-120px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateX(320px);opacity:0}}
+@keyframes wave{0%,100%{transform:translateX(0)}50%{transform:translateX(-20px)}}
+.scr{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:#fff;box-shadow:0 0 0 4px #fff,0 6px 18px rgba(7,53,107,.10)}
+.scr>div>svg{position:absolute;inset:0;width:100%;height:100%}
+.scr.paused *{animation-play-state:paused!important}
+.zchip{position:absolute;left:10px;bottom:10px;z-index:2;background:#07356B;color:#fff;border-radius:41px;padding:4px 14px;font:700 15px 'Nunito Sans',sans-serif}
+.zchip:empty{display:none}
+.bar{position:relative;height:14px;border-radius:7px;background:#fff;overflow:hidden}
+.bar span{position:absolute;inset:0 auto 0 0;width:0;background:#1E5FAB;border-radius:7px;transition:width 1s linear}
+.bar i{position:absolute;top:0;bottom:0;width:2px;background:#ECF5FE}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.time{font:800 clamp(32px,9vw,44px) 'Nunito Sans',sans-serif;line-height:1;font-variant-numeric:tabular-nums}
+.zone{font:400 17px 'Nunito Sans',sans-serif;text-align:right;flex:1}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:2px solid #07356B;border-radius:41px;min-height:48px;padding:0 24px;font:700 17px 'Nunito Sans',sans-serif;cursor:pointer;background:#F9F4D1;color:#07356B}
+.btn.ghost,.btn.line{background:#fff;color:rgba(7,53,107,.85);border-color:rgba(7,53,107,.75)}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px;background:#fff;color:#07356B}
+.btn.solid{background:#F9F4D1;color:#07356B}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:41px;min-height:44px;padding:0 18px;font:400 15px 'Nunito Sans',sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--navy);background:var(--lilac);font-weight:700}
+section{margin-top:26px}
+section h2{font-size:23px;margin-bottom:10px}
+.card{border:2px solid var(--line);border-radius:20px;padding:16px 18px;background:var(--card)}
+.card h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.card p{margin:4px 0 0;color:var(--mut)}
+.shop{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;padding:0 22px;color:#07356B;font-weight:700;text-decoration:none;background:#ECF5FE;border:2px solid #07356B;border-radius:44px 36px 46px 34px/40px 46px 34px 44px;box-shadow:2px 3px 0 #07356B;transform:rotate(-.8deg)}
+.shop[data-p=season]{background:#F9F4D1}
+.shop:active{transform:translate(2px,3px);box-shadow:none}
+#seasoncard{text-align:center;display:grid;justify-items:center}
+#seasoncard p{max-width:440px;text-wrap:balance}
+.films{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.film{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:10px;cursor:pointer;font:inherit}
+.film[aria-pressed=true]{border-color:var(--navy);background:var(--lblue)}
+.film b{display:block;font:700 16px 'Nunito Sans',sans-serif}
+.film small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.filmrow{display:flex;gap:6px;align-items:stretch}
+.filmrow .film{flex:1}
+.ytsw{flex:none;width:64px;display:grid;justify-items:center;align-content:center;gap:2px;border:2px solid var(--line);background:var(--bg);color:var(--mut);border-radius:20px;font:700 11px 'Nunito Sans',sans-serif;cursor:pointer;padding:6px 2px}
+.ytsw[aria-pressed=true]{border-color:var(--navy);color:var(--navy);background:var(--pink)}
+.yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytposter{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;background:#07356B;color:#fff;text-align:center;padding:16px;font:700 18px 'Nunito Sans',sans-serif}
+.ytposter svg{color:#F6DED6}
+.ytposter small{font:400 13px 'Nunito Sans',sans-serif;opacity:.85;max-width:280px}
+.film .sw{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden}
+.film .sw svg{width:100%;height:100%;display:block}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead h3{font-size:20px;text-transform:capitalize}
+.nav{display:flex;gap:6px}
+.nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--navy);background:var(--bg);color:var(--navy);font:700 18px 'Nunito Sans',sans-serif;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .dn{text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
+.day{position:relative;aspect-ratio:1/1.08;border-radius:12px;background:var(--grey);padding:5px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;font-weight:700;color:var(--navy)}
+.day:has(img){background:var(--lblue)}
+.day.full{background:var(--cream)}
+.day.today{box-shadow:inset 0 0 0 2px var(--navy)}
+.day.fut{opacity:.45}
+.day.pad{background:none}
+.day img.mon{position:absolute;left:8%;right:8%;bottom:4%;width:84%;height:64%;object-fit:contain}
+.day img.half{opacity:.4;filter:grayscale(.5)}
+.legend{font-size:13px;color:var(--mut);margin-top:8px}
+.win{position:absolute;inset:0;z-index:3;background:#F9F4D1;display:grid;place-items:center;align-content:center;gap:8px;color:#07356B;font:400 26px 'Nunito Sans',sans-serif;text-align:center;padding:12px}
+.win[hidden]{display:none}
+.win small{font:400 15px 'Nunito Sans',sans-serif;max-width:300px}
+.win img{width:170px;max-width:55vw;height:auto;animation:pop .6s ease-out both}
+.coco{width:56px;height:auto;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat{background:var(--lblue);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font:800 clamp(24px,7vw,32px) 'Nunito Sans',sans-serif;color:var(--navy);line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.demo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+/* tandjeskaart */
+.mouth{background:var(--lilac);border-radius:28px;padding:14px 14px 18px;color:var(--navy)}
+.mouthtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 6px 6px;flex-wrap:wrap}
+.count{font:800 clamp(30px,9vw,42px) 'Nunito Sans',sans-serif;line-height:1}
+.count small{font-size:18px;font-weight:400}
+.view-hint{font-size:13px;text-align:right;color:var(--mut)}
+.jaw{position:relative;aspect-ratio:400/428;width:100%}
+.jaw svg{position:absolute;inset:0;width:100%;height:100%}
+.tooth{cursor:pointer}
+.tooth .t{transition:fill .2s}
+.tooth.sel .ring{stroke:#1E5FAB;stroke-width:4}
+.tooth:focus{outline:none}.tooth:focus-visible .ring{stroke:#1E5FAB;stroke-width:5}
+.side{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:0 6px}
+.detail{margin-top:12px;display:grid;gap:10px}
+.detail .meta{display:grid;gap:2px;color:var(--mut);font-size:15px}
+.field{display:grid;gap:6px;font-weight:700;font-size:15px}
+.field input[type=date],.field input[type=email]{font:16px 'Nunito Sans',sans-serif;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;min-height:44px;padding-top:8px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#07356B}
+.advice{border:0;background:var(--lilac)}
+.advice .ph{display:inline-block;font:700 13px 'Nunito Sans',sans-serif;background:#07356B;color:#fff;border-radius:41px;padding:2px 12px;margin-bottom:8px}
+.fine{font-size:13px;color:var(--mut);margin-top:8px}
+.mailprev{margin-top:12px;border:2px dashed var(--line);border-radius:16px;padding:14px;font-size:15px}
+.mailprev ol{margin:8px 0 0;padding-left:20px}
+.mailprev pre{background:var(--lblue);border-radius:10px;padding:10px;font-size:13px;overflow-x:auto;margin:10px 0 0;white-space:pre-wrap}
+.err{color:#b3261e;font-size:14px;font-weight:700}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(7,53,107,.45);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.sheet{position:relative;background:var(--bg);color:var(--ink);border-radius:24px;padding:20px;width:min(420px,100%);max-height:94vh;overflow:auto;display:grid;gap:10px;animation:pop .4s ease-out both}
+.sheet h3{font:800 25px 'Nunito Sans',sans-serif;padding-right:40px}
+.sheet p{margin:0}
+.sheet img{width:100%;height:auto;border-radius:16px;box-shadow:0 8px 24px rgba(7,53,107,.18)}
+.sheet .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--navy);background:var(--bg);color:var(--navy);font:700 22px 'Nunito Sans',sans-serif;cursor:pointer}
+.btn.ig{display:flex;align-items:center;justify-content:center;gap:8px;background:#F6DED6}
+details.meten{margin-top:26px;border-top:2px solid var(--line);padding-top:10px}
+details.meten summary{cursor:pointer;font:700 15px 'Nunito Sans',sans-serif;color:var(--mut);min-height:36px}
+.ev{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:8px}
+.ev b{text-align:right;font-variant-numeric:tabular-nums}
+.tips{display:grid;gap:10px}
+.tip{display:flex;gap:12px;align-items:flex-start}
+.tip i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cream);color:var(--navy);display:grid;place-items:center;font:700 14px 'Nunito Sans',sans-serif;font-style:normal;border:1.5px solid var(--navy)}
+.uvbar{display:flex;gap:4px;width:min(320px,80vw)}
+.uvbar span{flex:1;height:14px;border-radius:7px;background:rgba(7,53,107,.10)}
+.uvbar span.on{background:#EBBD05}
+.big{font:800 clamp(30px,8.5vw,42px) 'Nunito Sans',sans-serif;text-align:center;color:#07356B}
+.note{font-size:13px;color:var(--mut);margin:30px auto 0;text-align:center;max-width:420px;text-wrap:balance}
+.a{transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes sweep{0%,100%{transform:translateX(-90px)}50%{transform:translateX(60px)}}
+@keyframes parade{0%{transform:translateX(-330px)}16.66%{transform:translateX(330px)}100%{transform:translateX(330px)}}
+@keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}12%{opacity:1}80%{opacity:1;transform:translateY(-190px) scale(1)}90%{transform:translateY(-205px) scale(1.25);opacity:0}100%{opacity:0;transform:translateY(-205px) scale(1.25)}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .5s ease-out both}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== speelse, handgeschilderde laag: niet te perfect, wel duidelijk ===== */
+.wrap{position:relative}
+.doodles{position:absolute;inset:0 0 auto 0;height:150px;pointer-events:none;z-index:0}
+header,.kids,.tabs{position:relative;z-index:1}
+section h2{display:inline-block;position:relative;padding-bottom:6px}
+section h2::after{content:"";position:absolute;left:-4px;right:-10px;bottom:-4px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 40 4, 80 13, 120 7 S 180 6, 197 10 L 196 15 C 160 12, 120 18, 80 14 S 30 16, 4 15 Z' fill='%23b9d6f7'/%3E%3Cpath d='M150 14 q2 6 1 8 q-3 1 -3 -3z' fill='%23b9d6f7'/%3E%3C/svg%3E") no-repeat center/100% 100%;z-index:-1;opacity:.95}
+#v-seizoen section h2::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 40 4, 80 13, 120 7 S 180 6, 197 10 L 196 15 C 160 12, 120 18, 80 14 S 30 16, 4 15 Z' fill='%23F0D46B'/%3E%3Cpath d='M150 14 q2 6 1 8 q-3 1 -3 -3z' fill='%23F0D46B'/%3E%3C/svg%3E")}
+#v-tandjes section h2::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 40 4, 80 13, 120 7 S 180 6, 197 10 L 196 15 C 160 12, 120 18, 80 14 S 30 16, 4 15 Z' fill='%23cdbff0'/%3E%3Cpath d='M150 14 q2 6 1 8 q-3 1 -3 -3z' fill='%23cdbff0'/%3E%3C/svg%3E")}
+.stage{border-radius:30px 22px 34px 18px/22px 32px 20px 30px;box-shadow:4px 5px 0 #9cc4ef}
+.stage.sun{box-shadow:-4px 5px 0 #EBBD05}
+.mouth{border-radius:24px 34px 20px 30px/30px 22px 34px 20px;box-shadow:5px 4px 0 #c6b6ea}
+.scr{border-radius:22px 28px 18px 26px/26px 18px 28px 22px}
+.scene{border-radius:18px 26px 22px 16px/24px 16px 26px 20px}
+.card{border-radius:22px 16px 26px 18px/18px 26px 16px 24px;box-shadow:3px 4px 0 var(--grey)}
+.card.advice{box-shadow:4px 4px 0 #c6b6ea}
+.btn{border-radius:44px 36px 46px 34px/40px 46px 34px 44px;box-shadow:2px 3px 0 #07356B;transform:rotate(-.6deg);transition:transform .15s}
+.btn:nth-child(2n){transform:rotate(.7deg)}
+.btn:active{transform:translate(2px,3px);box-shadow:0 0 0 #07356B}
+.btn.ghost,.btn.line{box-shadow:2px 3px 0 rgba(7,53,107,.35)}
+.tabs{border-radius:34px 28px 36px 26px}
+.tabs button[aria-selected=true]{box-shadow:2px 3px 0 #07356B}
+#t-poetsen[aria-selected=true]{transform:rotate(-1.2deg)}
+#t-seizoen[aria-selected=true]{transform:rotate(1deg)}
+#t-tandjes[aria-selected=true]{transform:rotate(-.8deg)}
+.kid{border-radius:30px 22px 28px 20px}
+.kid:nth-child(1){transform:rotate(-1.5deg)}.kid:nth-child(2){transform:rotate(1.2deg)}.kid:nth-child(3){transform:rotate(-.7deg)}
+.kid[aria-pressed=true]{box-shadow:2px 3px 0 #07356B}
+.film{border-radius:22px 16px 24px 14px/16px 24px 14px 22px}
+.filmrow:nth-child(odd) .film{transform:rotate(-.4deg)}.filmrow:nth-child(even) .film{transform:rotate(.4deg)}
+.film[aria-pressed=true]{box-shadow:3px 4px 0 #9cc4ef}
+.ytsw{border-radius:18px 24px 16px 22px}
+.day{transform:rotate(var(--r,0deg));border-radius:12px 9px 14px 8px/9px 14px 8px 12px}
+.day.full{box-shadow:2px 2px 0 #EBBD05}
+.stat{border-radius:18px 12px 20px 14px;transform:rotate(var(--r,0deg))}
+.stat:nth-child(1){--r:-1deg}.stat:nth-child(2){--r:.8deg}.stat:nth-child(3){--r:-.5deg}
+.wxb button{border-radius:20px 14px 22px 16px/16px 22px 14px 20px}
+.wxb button:nth-child(odd){transform:rotate(-1.5deg)}.wxb button:nth-child(even){transform:rotate(1.3deg)}
+.wxb button[aria-pressed=true]{box-shadow:2px 3px 0 #07356B}
+.chip{border-radius:30px 22px 28px 24px}
+.chip[aria-pressed=true]{box-shadow:2px 3px 0 #07356B;transform:rotate(-1deg)}
+.lang button{border-radius:24px 18px 22px 16px}
+.lang button:last-child{transform:rotate(2deg)}
+.tip i{border-radius:52% 48% 55% 45%/48% 55% 45% 52%}
+.zchip{border-radius:20px 14px 22px 12px;transform:rotate(-2deg)}
+.sheet{border-radius:28px 20px 32px 18px/22px 30px 18px 28px;box-shadow:6px 7px 0 #F6DED6}
+.win img{transform:rotate(-4deg)}
+.appname{transform:rotate(-2deg)}
+@media(prefers-reduced-motion:reduce){.btn,.btn:active{transition:none}}
+.drip{display:block;width:calc(100% - 40px);height:22px;margin:-2px auto 0;position:relative;z-index:0}
+.stage,.mouth{position:relative;z-index:1}
+
+/* monstertjes die aan de kaders knabbelen */
+.stage{overflow:visible}
+.nib{position:absolute;z-index:5;pointer-events:none;transform:rotate(var(--rot,0deg))}
+.nib img{display:block;width:100%;height:auto;transform-origin:50% 85%;animation:chew .55s ease-in-out infinite alternate}
+.bite{position:absolute;z-index:4;width:60px;height:30px;pointer-events:none;overflow:visible}
+@keyframes chew{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(2px)}}
+.nibcal{display:inline-block;width:46px;margin-left:10px;vertical-align:-6px;transform:rotate(14deg)}
+.nibcal img{width:100%;animation:chew .8s ease-in-out infinite alternate}
+#advice{margin-top:18px}
+/* meer chaos */
+#t-poetsen[aria-selected=true]{transform:rotate(-2.4deg)}
+#t-seizoen[aria-selected=true]{transform:rotate(2deg)}
+#t-tandjes[aria-selected=true]{transform:rotate(-1.8deg)}
+.kid:nth-child(1){transform:rotate(-3deg)}.kid:nth-child(2){transform:rotate(2.4deg)}.kid:nth-child(3){transform:rotate(-1.6deg)}
+.filmrow:nth-child(odd) .film{transform:rotate(-.9deg)}.filmrow:nth-child(even) .film{transform:rotate(.9deg)}
+.stat:nth-child(1){--r:-2deg}.stat:nth-child(2){--r:1.6deg}.stat:nth-child(3){--r:-1.2deg}
+.wxb button:nth-child(odd){transform:rotate(-3deg)}.wxb button:nth-child(even){transform:rotate(2.6deg)}
+.stage{transform:rotate(-.5deg)}.stage.sun{transform:rotate(.6deg)}.mouth{transform:rotate(.4deg)}
+.card{transform:rotate(-.3deg)}
+section h2{transform:rotate(-1deg)}
+@media(prefers-reduced-motion:reduce){.nib img,.nibcal img{animation:none}}
+#v-seizoen>.stage,#v-tandjes>.mouth{margin-top:8px}
+#v-poetsen>.stage{margin-top:8px}
+
+
+/* schaduwmonstertjes die even komen piepen, met ogen in kleur */
+.peek{position:fixed;z-index:40;width:86px;pointer-events:none;transition:transform 1.1s cubic-bezier(.3,.7,.3,1)}
+.peek .sil,.peek .eyes{display:block;width:100%;height:auto}
+.peek .sil{-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat;background:#0b1f3a;opacity:.88;aspect-ratio:var(--ar)}
+.peek .eyes{position:absolute;inset:0;filter:drop-shadow(0 0 5px rgba(255,246,190,.95)) drop-shadow(0 0 2px #fff)}
+.peek.blink .eyes{animation:blink .22s linear 2}
+@keyframes blink{50%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.peek{display:none}}
+
+.foot{font-size:13px;color:var(--mut);margin-top:6px;text-align:center}
+.linkb{border:0;background:none;padding:0;min-height:36px;color:var(--navy);text-decoration:underline;font:400 13px 'Nunito Sans',sans-serif;cursor:pointer}
+.cbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:0 auto;background:var(--bg);color:var(--ink);border:2px solid #07356B;border-radius:22px 16px 24px 14px;box-shadow:3px 4px 0 #07356B;padding:12px 14px;display:grid;gap:8px}
+.cbar[hidden]{display:none}
+.cbar p{margin:0;font-size:14px}
+.cbar .btn{min-height:44px;padding:0 18px;font-size:15px}
+#privm{z-index:70}
+.priv h4{font:700 16px 'Nunito Sans',sans-serif;margin:14px 0 4px}
+.priv p,.priv li{font-size:14px;margin:0 0 6px}
+.priv ul{padding-left:18px;margin:0 0 6px}
+.priv .ph{background:#F9F4D1;border-radius:6px;padding:0 4px}
+
+.wxlive[hidden]{display:none}
+.wxlive{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;font-size:14px;background:#fff;border-radius:16px 12px 18px 10px;padding:8px 12px;color:#07356B}
+.wxlive b{font-weight:700}
+.wxlive .linkb{font-size:14px}
+.loc{display:grid;gap:10px;margin-top:16px}
+.loc[hidden]{display:none}
+.locform{display:flex;gap:8px}
+.locform input{flex:1;font:16px 'Nunito Sans',sans-serif;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.locres{display:grid;gap:6px}
+.locres button{text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:44px;padding:6px 12px;font:400 15px 'Nunito Sans',sans-serif;cursor:pointer}
+
+/* poetsen op volledig scherm */
+body.brushing{overflow:hidden}
+body.brushing #stage{position:fixed;inset:0;z-index:80;margin:0;border-radius:0;transform:none;box-shadow:none;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+body.brushing #stage .scr{aspect-ratio:auto;flex:1;max-height:64vh;min-height:40vh}
+body.brushing #stage .time{font-size:clamp(48px,14vw,72px)}
+body.brushing #stage .zone{font-size:20px}
+body.brushing .peek{display:none}
+#winm{z-index:90}
+.winsheet{justify-items:center;text-align:center;background:#F9F4D1}
+.winsheet img{width:180px;max-width:55vw;height:auto;box-shadow:none;border-radius:0;animation:pop .6s ease-out both;transform:rotate(-4deg)}
+.winsheet h3{font-size:30px;padding:0}
+
+/* Poetsen: alles onder het scherm gecentreerd */
+#stage .row{flex-direction:column;justify-content:center;gap:4px}
+#stage .zone{text-align:center;flex:none;min-height:0}
+#stage .zone:empty{display:none}
+#stage .ctl{justify-content:center}
+#v-poetsen section{text-align:center}
+#v-poetsen .films{justify-items:stretch;text-align:left}
+#v-poetsen .card{display:grid;justify-items:center;text-align:center}
+#v-poetsen .card p{text-wrap:balance}
+#v-poetsen section h2{transform:none;display:block;width:fit-content;margin:0 auto 12px}
+#v-poetsen section h2::after{left:-6px;right:-6px}
+
+/* overal gecentreerd onder de panelen */
+.view section{text-align:center}
+.view section h2{transform:none;display:block;width:fit-content;margin:0 auto 12px}
+.view section h2::after{left:-6px;right:-6px}
+.view .chips{justify-content:center}
+.view .card{text-align:center;justify-items:center}
+.view .card.detail,.view .card.advice,#loccard{display:grid;justify-items:center;text-align:center}
+.detail .meta{justify-items:center}
+.detail .field{justify-items:center;width:100%;max-width:320px}
+.detail .ctl,.loc .ctl{justify-content:center}
+.locform{width:100%;max-width:360px}
+#loccard[hidden],.view .card[hidden]{display:none}
+.tips{justify-items:center}
+.tip{flex-direction:column;align-items:center;text-align:center;gap:6px;max-width:440px}
+.stat{text-align:center}
+.legend,.demo{text-align:center;justify-content:center}
+.calhead h3{text-align:left}
+.mailprev{text-align:left}
+
+/* startscherm */
+.start{position:fixed;inset:0;z-index:120;background:#0054A6;color:#fff;display:grid;place-items:center;align-content:center;gap:10px;padding:24px;text-align:center;overflow:hidden}
+.start[hidden],.who[hidden]{display:none}
+.st-logo{width:min(220px,58vw);height:auto;animation:stFade .6s ease-out both}
+.st-fly{height:150px;display:grid;place-items:center}
+.st-bubu{width:130px;height:auto;animation:stFly 1.6s cubic-bezier(.25,.8,.3,1) .3s both,stFlap .22s ease-in-out 1.9s 6 alternate}
+.st-word{width:min(280px,72vw);height:auto;overflow:visible}
+.st-word text{font:800 96px 'Nunito Sans',sans-serif;fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:2.5;stroke-dasharray:520;stroke-dashoffset:520;animation:stWrite 1.4s ease-in-out 1.4s forwards,stFill .5s ease-out 2.6s forwards}
+.st-lang{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;animation:stFade .5s ease-out 2.9s forwards}
+.st-lang button{min-height:52px;min-width:140px;padding:0 22px;border-radius:44px 36px 46px 34px/40px 46px 34px 44px;border:2px solid #fff;background:#fff;color:#07356B;font:800 18px 'Nunito Sans',sans-serif;cursor:pointer;box-shadow:2px 3px 0 #002f63}
+.st-lang button:nth-child(2){background:transparent;color:#fff;transform:rotate(1.5deg)}
+.st-lang button:first-child{transform:rotate(-1.5deg)}
+@keyframes stFly{0%{transform:translate(-75vw,40px) rotate(-18deg)}55%{transform:translate(8vw,-30px) rotate(8deg)}80%{transform:translate(-3vw,6px) rotate(-4deg)}100%{transform:none}}
+@keyframes stFlap{from{transform:scaleY(1) translateY(0)}to{transform:scaleY(.9) translateY(-6px)}}
+@keyframes stWrite{to{stroke-dashoffset:0}}
+@keyframes stFill{to{fill-opacity:1;stroke-width:0}}
+@keyframes stFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.st-bubu,.st-word text,.st-lang,.st-logo{animation:none!important;opacity:1}.st-word text{fill-opacity:1;stroke-dashoffset:0}}
+/* wie poetst er */
+.who{position:fixed;inset:0;z-index:110;background:#fff;display:grid;align-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;overflow:auto}
+.who-logo{height:48px;width:auto}
+.who h2{font:800 28px 'Nunito Sans',sans-serif;color:#07356B;margin:0}
+.who-list{display:grid;gap:14px;width:min(340px,100%)}
+.who-kid{display:flex;align-items:center;gap:14px;border:2px solid #07356B;background:#ECF5FE;border-radius:28px 20px 30px 18px/22px 30px 18px 28px;padding:10px 18px;min-height:78px;cursor:pointer;box-shadow:3px 4px 0 #07356B;color:#07356B;text-align:left}
+.who-kid:nth-child(2){background:#F9F4D1;transform:rotate(1.2deg)}.who-kid:nth-child(3){background:#F6DED6;transform:rotate(-1deg)}.who-kid:first-child{transform:rotate(-1.2deg)}
+.who-kid img{width:56px;height:56px;object-fit:contain}
+.who-kid b{display:block;font:800 22px 'Nunito Sans',sans-serif}
+.who-kid small{font-size:14px;color:rgba(7,53,107,.75)}
+#kidsm{z-index:130}
+/* kindbalk in de app */
+header{justify-content:center}
+.kidbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;position:relative;z-index:1}
+.kidbar .kid{transform:rotate(-1.5deg)}
+.kidbar .other{min-height:44px;padding:0 16px;font-size:14px}
+/* poetsen: keuze smaller en gecentreerd */
+.filmrow{flex-direction:column;align-items:stretch;gap:8px;max-width:330px;margin:0 auto}
+.filmrow .film{transform:none!important}
+.ytsw{width:auto;display:flex;justify-content:center;gap:8px;min-height:44px;font-size:13px;padding:0 12px;border-radius:30px 22px 28px 24px}
+.ytsw svg{width:18px;height:18px}
+.filmrow .ytsw{display:flex!important;align-items:center;justify-content:center;height:auto!important;min-height:46px;flex:0 0 auto;width:100%;font-size:14px;color:var(--navy);border-color:var(--navy)}
+.films{grid-template-columns:1fr;gap:18px}
+#v-poetsen>section{margin-top:44px}
+#v-poetsen>section+section{margin-top:56px;margin-bottom:24px}
+/* stickerkalender met naam in kleur */
+.kidname{font-weight:800}
+/* weer van vandaag */
+.wxlive{display:grid!important;justify-items:center;gap:8px;background:#fff;padding:12px 14px 14px;text-align:center}
+.wxlive[hidden]{display:none!important}
+.wxin{font:400 15px 'Nunito Sans',sans-serif;color:rgba(7,53,107,.8)}
+.wxin b{display:block;font:800 22px 'Nunito Sans',sans-serif;color:#07356B}
+.wxfacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wxfacts span{background:#F9F4D1;border:1.5px solid #07356B;border-radius:20px 14px 22px 12px;padding:4px 12px;font:700 15px 'Nunito Sans',sans-serif;color:#07356B}
+.wxfacts span:nth-child(2){background:#ECF5FE;transform:rotate(1deg)}.wxfacts span:nth-child(3){background:#F6DED6;transform:rotate(-1deg)}
+.wxlive .btn{min-height:40px;padding:0 16px;font-size:14px;margin-top:2px}
+#v-seizoen .stage.sun{gap:16px}
+.tips{gap:20px}
+#seasoncard{margin-top:44px!important}
+#v-seizoen section{margin-top:40px}
+/* tandjes: ademruimte */
+#v-tandjes>section{margin-top:44px}
+
+/* poetsen: eerst kiezen, scherm opent pas bij klikken */
+body:not(.brushing) #stage,body:not(.brushing) #v-poetsen>.drip{display:none}
+#v-poetsen>section.pick{margin-top:8px}
+.stclose{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;z-index:3;width:46px;height:46px;border-radius:50%;border:2px solid #07356B;background:#fff;color:#07356B;font:800 28px/1 'Nunito Sans',sans-serif;cursor:pointer;box-shadow:2px 3px 0 #07356B}
+body:not(.brushing) .stclose{display:none}
+.filmrow .film{cursor:pointer}
+/* maand als kleurknop */
+.calhead h3#mname{display:inline-block;color:#fff;padding:6px 18px;border:2px solid #07356B;border-radius:26px 20px 28px 18px/20px 28px 18px 26px;box-shadow:2px 3px 0 #07356B;font-size:18px;transform:rotate(-1.5deg)}
+/* meer ademruimte bovenaan */
+header{margin-bottom:22px}
+.kidbar{margin:0 0 26px}
+
+/* tandjes: kop en "zoals jij kijkt" centraal */
+.mouthtop{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.view-hint{text-align:center}
+/* weerbericht centraal */
+.wxlive,.wxlive>*{text-align:center;justify-self:center}
+#uvtxt{display:block;width:100%;text-align:center!important;text-wrap:balance;margin:0 auto}
+
+/* poetsen: 3 dikke knoppen in dezelfde stijl, tandpasta pas na scrollen */
+#v-poetsen>section.pick{min-height:calc(100svh - 230px);display:flex;flex-direction:column;justify-content:flex-start;padding-top:18px;align-items:center;gap:0;margin-top:0}
+#v-poetsen>section.pick h2{margin:0 0 30px;font-weight:800;font-size:28px}
+#v-poetsen>section.pick .films{width:100%}
+.filmrow{gap:16px!important;max-width:320px}
+.filmrow .film,.filmrow .ytsw,#moreFilms{border:3px solid #07356B!important;box-shadow:3px 5px 0 #07356B!important;border-radius:44px 36px 46px 34px/40px 46px 34px 44px!important;color:#07356B}
+.filmrow .film{background:#F9F4D1!important;padding:10px 18px 10px 10px;min-height:76px;transform:rotate(-1deg)!important}
+.filmrow .film b{font-size:19px;font-weight:800}
+.filmrow .film small{color:rgba(7,53,107,.75)}
+.filmrow .film .sw{width:56px;height:56px;border-radius:50%}
+.filmrow .ytsw{background:#F6DED6!important;min-height:58px!important;font:800 17px 'Nunito Sans',sans-serif!important;transform:rotate(.8deg)}
+.filmrow .ytsw svg{width:24px;height:24px}
+.filmrow .film:active,.filmrow .ytsw:active,#moreFilms:active{transform:translate(2px,3px)!important;box-shadow:0 0 0 #07356B!important}
+#moreFilms{min-height:58px;padding:0 24px;font:800 17px 'Nunito Sans',sans-serif;margin-top:20px;width:min(320px,100%);justify-content:center}
+#v-poetsen>section+section{margin-top:40px!important}
+
+/* startscherm: Bubu vliegt voorbij, letters verschijnen waar hij passeert */
+.st-stage{position:relative;width:100%;height:240px;display:flex;align-items:flex-end;justify-content:center}
+.st-stage .st-word{width:auto;display:flex;gap:2px;font:800 96px/1 'Nunito Sans',sans-serif;color:#fff;padding-bottom:6px}
+.st-stage .st-word span{opacity:0;transform:scale(.3) translateY(20px) rotate(-12deg);animation:stPop .45s cubic-bezier(.3,1.6,.5,1) forwards}
+.st-stage .st-word span:nth-child(1){animation-delay:1.15s}.st-stage .st-word span:nth-child(2){animation-delay:1.4s}
+.st-stage .st-word span:nth-child(3){animation-delay:1.65s}.st-stage .st-word span:nth-child(4){animation-delay:1.9s}
+.st-stage .st-bubu{position:absolute;left:50%;bottom:40px;width:110px;margin-left:-55px;animation:stPass 2.9s linear .4s both}
+@keyframes stPass{0%{transform:translate(-80vw,0) rotate(10deg)}20%{transform:translate(-40vw,-20px) rotate(6deg)}30%{transform:translate(-22vw,0) rotate(4deg)}40%{transform:translate(-7vw,-14px) rotate(3deg)}50%{transform:translate(7vw,0) rotate(3deg)}60%{transform:translate(22vw,-14px) rotate(2deg)}72%{transform:translate(40vw,-90px) rotate(-12deg)}86%{transform:translate(10vw,-125px) rotate(-6deg)}100%{transform:translate(0,-105px) rotate(0)}}
+@keyframes stPop{to{opacity:1;transform:none}}
+.st-lang{animation-delay:3.2s!important}
+@media(prefers-reduced-motion:reduce){.st-stage .st-bubu{animation:none;transform:translateY(-105px)}.st-stage .st-word span{animation:none;opacity:1;transform:none}}
+
+/* weerbericht: echt in het midden van het kader */
+.wxlive{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin-left:auto;margin-right:auto;text-align:center}
+.wxlive[hidden]{display:none!important}
+.wxin{width:100%;text-align:center}
+.wxfacts{width:100%;justify-content:center}
+.kidname{font-size:30px}
+
+/* tandje-popup: alles in het midden */
+.detail,.detail *{text-align:center}
+.detail .field{display:grid;justify-items:center;margin:0 auto;max-width:240px}
+.detail input[type=date]{width:100%;text-align:center;text-align-last:center;display:block;margin:0 auto}
+.detail input[type=date]::-webkit-date-and-time-value{text-align:center}
+.detail .ctl{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.view .card.advice,.view .card.advice *{text-align:center}
+
+/* menu met langere namen */
+.tabs button{font-size:14.5px;line-height:1.1;min-height:52px;padding:4px 4px!important;hyphens:none;overflow-wrap:normal}
+#v-poetsen>section.pick{padding-top:26px}
+
+/* meer ruimte tussen de 3 poetsknoppen */
+.filmrow{gap:26px!important}
+#moreFilms{margin-top:30px!important}
+
+.legend{text-align:center!important;line-height:1.6}
+.legend b{font-weight:800;color:#07356B}
+
+/* ruime kalender en gecentreerde poetsknoppen */
+.cal .day{height:var(--dh,auto)}
+.cal[style*="--dh"] .day{aspect-ratio:auto}
+#v-poetsen>section.pick{justify-content:center!important;padding-top:0!important;padding-bottom:100px;box-sizing:border-box}
+
+/* 3 poetsknoppen even groot */
+.filmrow .film,.filmrow .ytsw,#moreFilms{height:80px!important;min-height:80px!important;box-sizing:border-box}
+.ytl{display:grid;text-align:left;line-height:1.15}
+.ytl b{font:800 18px 'Nunito Sans',sans-serif}
+.ytl small{font:600 13px 'Nunito Sans',sans-serif;color:rgba(7,53,107,.75)}
+#moreFilms{font-size:18px!important}
+
+/* logo alleen bovenaan, Bubu vast onderaan */
+header h1{justify-content:center;margin:0}
+header .logo{height:52px;width:auto}
+.bubudock{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));z-index:50;transform:translateX(-50%) rotate(-2deg);display:flex;align-items:center;gap:6px;padding:6px 18px 6px 10px;background:#fff;border:3px solid #07356B;border-radius:44px 36px 46px 34px/40px 46px 34px 44px;box-shadow:3px 4px 0 #07356B;font:800 24px 'Nunito Sans',sans-serif;color:#07356B;pointer-events:none}
+.bubudock img{height:40px;width:auto;animation:dockFlap 2.4s ease-in-out infinite}
+@keyframes dockFlap{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+body{padding-bottom:84px}
+body.brushing .bubudock{display:none}
+@media(prefers-reduced-motion:reduce){.bubudock img{animation:none}}
+
+/* tekst op de poetsknoppen centraal */
+.filmrow .film{justify-content:center;text-align:center!important}
+.filmrow .film>span:last-child{flex:1;text-align:center}
+.filmrow .film b,.filmrow .film small{text-align:center}
+.ytl{text-align:center!important;justify-items:center}
+#moreFilms{justify-content:center;text-align:center}
+
+/* Bubu-band: wit over de volle breedte */
+.bubudock{left:0;right:0;bottom:0;transform:none;justify-content:center;border:0;border-top:2px solid #07356B;border-radius:0;box-shadow:0 -3px 10px rgba(7,53,107,.08);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+
+/* kindje aanmelden: alles centraal */
+#kidsm #kmT,#kidsm h2,#kidsm h3{text-align:center}
+#kidsm .ctl,#kidsm .row,#kidsm .km-born{justify-content:center}
+#kidsm p{text-align:center}
+#kidsm .kmdate{justify-content:center;flex-wrap:wrap}
+
+/* elke menukeuze een eigen achtergrondkleur (anders dan de knoppen) */
+html,body{transition:background-color .35s}
+html[data-tab=poetsen],body[data-tab=poetsen]{background:#ECF5FE}
+html[data-tab=stickers],body[data-tab=stickers]{background:#EEE9F7}
+html[data-tab=seizoen],body[data-tab=seizoen]{background:#E6EDE1}
+html[data-tab=tandjes],body[data-tab=tandjes]{background:#F9F4D1}
+body[data-tab] .tabs{background:rgba(255,255,255,.7)}
+body[data-tab=stickers] .day{background:#fff}
+#moreFilms{background:#E6EDE1!important}
+body[data-tab=tandjes] .mouth{background:#EEE9F7}
+
+/* gekozen kind ingekleurd zoals het gekozen menu */
+.kidbar .kid{border:2px solid #07356B;box-shadow:2px 3px 0 #07356B;color:#07356B;font-weight:700}
+.kidbar .kid .kn{font-weight:800}
+body[data-tab=poetsen] .kidbar .kid{background:var(--lblue)}
+body[data-tab=stickers] .kidbar .kid{background:var(--pink)}
+body[data-tab=seizoen] .kidbar .kid{background:var(--cream)}
+body[data-tab=tandjes] .kidbar .kid{background:var(--lilac)}
+
+/* tandje in de poetshoek */
+.ztooth{position:absolute;z-index:3;width:74px;height:74px;pointer-events:none;transition:top .5s cubic-bezier(.3,1.4,.5,1),left .5s cubic-bezier(.3,1.4,.5,1),right .5s,bottom .5s}
+.ztooth[hidden]{display:none}
+.ztooth svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 3px 0 rgba(7,53,107,.35))}
+.ztooth.z0{top:10px;left:10px}.ztooth.z1{top:10px;left:calc(100% - 84px)}
+.ztooth.z2{top:calc(100% - 84px);left:10px}.ztooth.z3{top:calc(100% - 84px);left:calc(100% - 84px)}
+.ztooth .tb{transform-origin:35px 40px;animation:toothWig 1s ease-in-out infinite}
+.ztooth .sp{animation:spark 1.2s ease-in-out infinite}
+.ztooth.pop svg{animation:toothPop .6s cubic-bezier(.3,1.8,.5,1)}
+.scr.paused .ztooth .tb,.scr.paused .ztooth .sp{animation-play-state:paused}
+@keyframes toothWig{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-3px)}}
+@keyframes spark{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+@keyframes toothPop{0%{transform:scale(.2) rotate(-30deg)}100%{transform:none}}
+/* label van de zone bovenaan in het midden, uit de weg van het tandje */
+#stage .zchip{left:50%;bottom:auto;top:12px;transform:translateX(-50%) rotate(-1.5deg);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.ztooth .tb,.ztooth .sp,.ztooth.pop svg{animation:none}}
+
+/* geen zwarte zone-pil meer: het tandje in de hoek zegt genoeg */
+#zchip,#stage .zchip{display:none!important}
+
+/* startscherm: eerst logo + taal, animatie pas na de tik */
+.start:not(.go) .st-bubu{animation:none!important;opacity:0}
+.start:not(.go) .st-word span{animation:none!important}
+.start .st-lang{animation:stFade .5s ease-out .3s both!important;transition:opacity .3s,transform .3s}
+.start.go .st-lang{opacity:0!important;transform:translateY(10px);pointer-events:none}
+
+/* wachtende Bubu: zweeft zachtjes en knippert, tot er een taal gekozen wordt */
+.st-wait{position:absolute;left:50%;bottom:70px;width:92px;margin-left:-46px;animation:waitBob 2.4s ease-in-out infinite,waitBlink 3.6s ease-in-out infinite;transform-origin:50% 60%;transition:opacity .25s,transform .25s}
+.start.go .st-wait{opacity:0;transform:scale(.4) translateY(-30px);animation:none}
+@keyframes waitBob{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -10px;rotate:3deg}}
+@keyframes waitBlink{0%,44%,52%,100%{scale:1 1}48%{scale:1.04 .86}}
+@media(prefers-reduced-motion:reduce){.st-wait{animation:none}}
+
+/* namen van de kindjes op hetzelfde blauwe startscherm, verschijnen bij de pling */
+.start{align-content:center;overflow:auto}
+.st-who{display:none;justify-items:center;gap:14px;width:min(340px,100%);margin-top:4px}
+.start.go .st-who{display:grid;visibility:hidden}
+.start.go .st-lang{display:none}
+.start.ready .st-who{visibility:visible;animation:stFade .45s ease-out both}
+.start.ready .st-lang{display:none}
+.start.ready .st-wait{display:none}
+.start.ready .st-bubu{animation:none!important;opacity:1;transform:translate(0,-105px)}
+.start.ready .st-word span{animation:none!important;opacity:1;transform:none}
+.st-who h2{font:800 24px 'Nunito Sans',sans-serif;color:#fff;margin:0}
+.st-who .who-list{width:100%}
+.st-who .who-kid{border-color:#07356B;box-shadow:3px 4px 0 #002f63}
+.st-who .who-kid:nth-child(n){animation:stFade .4s ease-out both}
+.st-who .who-kid:nth-child(2){animation-delay:.12s}.st-who .who-kid:nth-child(3){animation-delay:.24s}
+.st-who #whoEdit{background:transparent;color:#fff;border:2px solid #fff;box-shadow:2px 3px 0 #002f63}
+.start.ready .st-stage{height:240px}
+.start.ready{gap:6px}
+.start.ready .st-logo{animation:none}
+
+/* maandnavigatie: vorige maand / volgende maand duidelijk zichtbaar */
+.calhead{justify-content:center!important;gap:10px!important;flex-wrap:nowrap}
+.mnav{min-height:44px;padding:0 14px;border:2px solid #07356B;background:#fff;color:#07356B;font:800 15px 'Nunito Sans',sans-serif;border-radius:24px 18px 26px 16px/18px 26px 16px 24px;box-shadow:2px 3px 0 #07356B;cursor:pointer;white-space:nowrap;text-transform:capitalize}
+.mnav:active{transform:translate(2px,3px);box-shadow:none}
+.mnav:disabled{visibility:hidden}
+.calhead h3#mname{margin:0;text-align:center;font-size:17px;padding:6px 14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="currentColor"/></symbol></svg>
+<div class="start" id="start" role="dialog" aria-label="BuBu">
+  <img class="st-logo" src="/img/logo.png" alt="Babyton Natural Care">
+  <div class="st-stage"><img class="st-wait" src="/img/m-rood.png" alt=""><div class="st-word" aria-label="BuBu"><span>B</span><span>u</span><span>B</span><span>u</span></div><img class="st-bubu" src="/img/m-rood.png" alt=""></div>
+  <div class="st-lang" id="stLang"></div>
+  <div class="st-who" id="who" aria-labelledby="whoT">
+    <h2 id="whoT"></h2>
+    <div class="who-list" id="whoList"></div>
+    <button class="btn ghost" id="whoEdit"></button>
+  </div>
+</div>
+<div class="bubudock" aria-hidden="true"><img src="/img/m-rood.png" alt=""><span>BuBu</span></div>
+<div class="wrap">
+<svg class="doodles" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M372 8 q-8 14 4 22 q12 8 0 22 q-10 12 4 22" fill="none" stroke="#F6DED6" stroke-width="6" stroke-linecap="round"/>
+ <path d="M8 132 q30 -10 60 -2" fill="none" stroke="#E6EDE1" stroke-width="9" stroke-linecap="round"/>
+ <path d="M64 130 q2 9 0 14" stroke="#E6EDE1" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="352" cy="128" r="5" fill="#F9F4D1"/><circle cx="366" cy="118" r="3" fill="#EEE9F7"/>
+</svg>
+<header>
+  <h1><img class="logo" src="/img/logo.png" alt="Babyton Natural Care"></h1>
+</header>
+<div class="kidbar" id="kids"></div>
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-poetsen" data-i="tabBrush"></button>
+  <button role="tab" id="t-stickers" data-i="tabStickers"></button>
+  <button role="tab" id="t-seizoen" class="or" data-i="tabSeason"></button>
+  <button role="tab" id="t-tandjes" data-i="tabTeeth"></button>
+</div>
+
+<div class="view" id="v-poetsen">
+  <div class="stage" id="stage">
+    <button class="stclose" id="stClose" aria-label="Sluiten">&times;</button>
+    <div class="scr paused" id="scr"><div class="zchip" id="zchip"></div><div class="ztooth" id="ztooth" hidden aria-hidden="true"></div><div id="film"></div></div>
+    <div class="bar" aria-hidden="true"><span id="fill"></span><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+    <div class="row"><div class="time" id="time">2:00</div><div class="zone" id="zone"></div></div>
+    <div class="ctl">
+      <button class="btn" id="go"></button>
+      <button class="btn ghost" id="reset" data-i="restart"></button>
+    </div>
+  </div>
+  <svg class="drip" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><g fill="#9cc4ef"><path d="M30 0 h14 v10 q0 8 -7 8 q-7 0 -7 -8z"/><path d="M62 0 h8 v18 q0 6 -4 6 q-4 0 -4 -6z"/><path d="M210 0 h10 v7 q0 6 -5 6 q-5 0 -5 -6z"/><path d="M262 0 h6 v14 q0 4 -3 4 q-3 0 -3 -4z"/></g></svg>
+  <section class="pick"><p class="agehint" id="agehint" hidden></p><div class="films" id="films"></div><button class="btn small more" id="moreFilms"></button></section>
+  <section>
+    <h2 data-i="pasteTitle"></h2>
+    <div class="card" style="display:grid;gap:8px"><p style="margin:0;text-align:center;text-wrap:balance" data-i="pasteRef"></p><div><button class="btn solid" id="toTeeth" data-i="toTeeth"></button></div></div>
+  </section>
+</div>
+
+<div class="view" id="v-tandjes" hidden>
+  <div class="mouth">
+    <div class="mouthtop"><div style="display:flex;align-items:center;gap:10px"><img class="coco" src="/img/m-blauw.png" alt="Coco"><div class="count" id="tcount"></div></div><div class="view-hint" data-i="viewHint"></div></div>
+    <div class="side"><span data-i="sideRight"></span><span data-i="sideLeft"></span></div>
+    <div class="jaw" id="jaw"></div>
+  </div>
+  <svg class="drip" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><g fill="#c6b6ea"><path d="M30 0 h14 v10 q0 8 -7 8 q-7 0 -7 -8z"/><path d="M62 0 h8 v18 q0 6 -4 6 q-4 0 -4 -6z"/><path d="M210 0 h10 v7 q0 6 -5 6 q-5 0 -5 -6z"/><path d="M262 0 h6 v14 q0 4 -3 4 q-3 0 -3 -4z"/></g></svg>
+  <div class="card detail" id="detail"></div>
+
+  <section>
+    <h2 data-i="spitQ"></h2>
+    <div class="chips" id="spit"></div>
+  </section>
+  <section>
+    <div style="position:relative"><div class="card advice" id="advice"></div></div>
+    <p class="fine" data-i="tempo" style="text-align:center;text-wrap:balance;max-width:460px;margin:12px auto 0"></p>
+  </section>
+
+  <section id="mailsec" hidden>
+    <h2 data-i="mailTitle"></h2>
+    <form class="card" id="mailform" novalidate style="display:grid;gap:8px">
+      <p style="margin:0;color:var(--mut)" data-i="mailIntro"></p>
+      <label class="field"><span data-i="mailLabel"></span><input type="email" id="email" autocomplete="email" inputmode="email"></label>
+      <label class="check"><input type="checkbox" id="nl"><span data-i="newsOpt"></span></label>
+      <div class="err" id="merr"></div>
+      <button class="btn solid" type="submit" data-i="mailBtn"></button>
+      <p class="fine" style="margin:0" data-i="privacy"></p>
+    </form>
+    <div id="mailprev"></div>
+  </section>
+</div>
+
+<div class="view" id="v-stickers" hidden>
+  <section style="margin-top:8px">
+    <h2 id="calTitleH"></h2>
+    <div class="calhead"><button class="mnav" id="prev"></button><h3 id="mname"></h3><button class="mnav" id="next"></button></div>
+    <div class="cal" id="cal"></div>
+    <div class="stats" id="stats"></div>
+    <p class="legend" data-i="calLegend"></p>
+    <div class="demo" id="demo"></div>
+  </section>
+</div>
+
+<div class="view or" id="v-seizoen" hidden>
+  <div class="stage sun">
+    <div class="scene" id="scene"><div id="sky"></div><img class="hero" src="/img/hero.png" alt="Hero"></div>
+    <div class="wxlive" id="wxlive"></div>
+    <div class="wxb" id="wx" role="group"></div>
+    <div class="big" id="season"></div>
+    <div class="uvbar" id="uvbar" aria-hidden="true"></div>
+    <div class="zone" id="uvtxt" style="font-size:16px;text-align:center"></div>
+  </div>
+  <svg class="drip" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><g fill="#EBBD05" transform="scale(-1,1) translate(-300,0)"><path d="M30 0 h14 v10 q0 8 -7 8 q-7 0 -7 -8z"/><path d="M62 0 h8 v18 q0 6 -4 6 q-4 0 -4 -6z"/><path d="M210 0 h10 v7 q0 6 -5 6 q-5 0 -5 -6z"/><path d="M262 0 h6 v14 q0 4 -3 4 q-3 0 -3 -4z"/></g></svg>
+  <div class="card loc" id="loccard" hidden>
+    <h3 data-i="locT"></h3>
+    <div><button class="btn" id="locGeo" data-i="locGeo"></button></div>
+    <p class="fine" data-i="locOr"></p>
+    <form id="locForm" class="locform"><input type="search" id="locQ" autocomplete="address-level2" aria-label="Gemeente"><button class="btn small" data-i="locSearch"></button></form>
+    <div id="locRes" class="locres"></div><p class="err" id="locErr"></p>
+  </div>
+  <section><h2 id="tiptitle"></h2><div class="tips" id="tips"></div><div class="card" id="seasoncard" style="margin-top:14px"></div></section>
+</div>
+
+<div class="modal" id="kidsm" hidden role="dialog" aria-modal="true" aria-labelledby="kmT"><div class="sheet">
+  <h3 id="kmT" class="play"></h3><p id="kmI"></p>
+  <div id="kmList" class="kmlist"></div>
+  <div class="ctl"><button class="btn ghost" id="kmAdd"></button><button class="btn" id="kmOk"></button></div>
+  <p class="fine" id="kmP" style="text-align:center;text-wrap:balance;margin:4px auto 0"></p>
+</div></div>
+<div class="modal" id="winm" hidden role="dialog" aria-modal="true" aria-labelledby="wintxt"><div class="sheet winsheet">
+  <img id="winimg" alt="">
+  <h3 id="wintxt" class="play"></h3>
+  <p id="winq"></p>
+  <p class="fine" id="winsub"></p>
+  <button class="btn" id="winOk" data-i="winOk"></button>
+</div></div>
+<div class="modal" id="share" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="sheet">
+  <button class="x" id="shx" aria-label="Sluiten">&times;</button>
+  <h3 id="shTitle"></h3><p id="shMsg"></p>
+  <img id="shImg" alt="">
+  <button class="btn ig" id="shIg"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg><span data-i="shBtn"></span></button>
+  <p class="fine" id="shNote"></p>
+</div></div>
+<p class="note" data-i="note"></p>
+<p class="foot"><button class="linkb" id="privBtn" data-i="privLink"></button> · <button class="linkb" id="cookieBtn" data-i="cookieLink"></button></p>
+<p class="foot" style="opacity:.5;font-size:12px;margin-top:4px">versie 63</p>
+<div class="cbar" id="cbar" hidden role="region" aria-label="Cookies"><p data-i="cText"></p><div class="ctl"><button class="btn small" id="cNo" data-i="cNo"></button><button class="btn" id="cYes" data-i="cYes"></button></div><button class="linkb" id="cMore" data-i="privLink"></button></div>
+<div class="modal" id="privm" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="sheet priv">
+  <button class="x" id="privX" aria-label="Sluiten">&times;</button>
+  <h3 id="privT"></h3><div id="privBody"></div>
+</div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const raw={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* kinderen: max 3, alleen avatar + geboortemaand/-jaar, enkel op dit toestel */
+let KIDS=raw.get('bt-kids',[]),ACTIVE=raw.get('bt-active',KIDS[0]?KIDS[0].id:null);
+const PER=['bt-cal','bt-teeth','bt-spit','bt-t20','bt-film'];
+const store={get(k,d){if(PER.includes(k)&&ACTIVE){const v=raw.get(k+'-'+ACTIVE,null);if(v!==null)return v;if(KIDS[0]&&ACTIVE===KIDS[0].id)return raw.get(k,d);return d}return raw.get(k,d)},
+ set(k,v){raw.set(PER.includes(k)&&ACTIVE?k+'-'+ACTIVE:k,v)}};
+const ageM=k=>{const n=new Date();return Math.max(0,(n.getFullYear()-k.y)*12+(n.getMonth()-k.mo))};
+const ageFilm=k=>{const m=ageM(k);return m<12?0:m<24?1:m<36?2:m<48?3:4};
+const SHOP={oral:'https://babyton.be/collections/all',free:'https://www.babyton.be/collections/eerste-tandjes-melkgebit',kids:'https://www.babyton.be/products/tandpasta-fluor-kind-2-aardbei-75g',season:'https://babyton.be/collections/all'};
+/* edities: bubu.babyton.be (NL/FR), /world (EN/ES), /tr (TR) */
+const ED=location.pathname.startsWith('/tr')?'tr':location.pathname.startsWith('/world')?'world':'be';
+const LANGS={be:['nl','fr'],world:['en','es'],tr:['tr']}[ED];
+const LNAME={nl:'Nederlands',fr:'Français',en:'English',es:'Español',tr:'Başla'};
+const IG=ED==='be'?'@babytonbenelux':'@babyton';
+let L=store.get('bt-lang',LANGS[0]);if(!LANGS.includes(L))L=LANGS[0];
+document.getElementById('stLang').innerHTML=LANGS.map(l=>`<button data-l="${l}">${LNAME[l]}</button>`).join('');
+if(ED!=='be')for(const k in SHOP)SHOP[k]='https://babyton.world';
+
+const T={
+nl:{tabBrush:'Poets-timer',tabStickers:'Poets-stickers',tabTeeth:'Mijn tandjes',tabSeason:'Ons weer',restart:'Opnieuw',start:'Start',pause:'Pauze',resume:'Verder',paused:'Gepauzeerd',
+ idle:'',brushing:' poetsen',zones:['Boven links','Boven rechts','Onder links','Onder rechts'],
+ winOk:'Super!',chooseFilm:'Kies muziek of een filmpje',moreFilmsT:'Iets anders kiezen',fewerFilms:'Toon alleen mijn keuze',ytOn:'YouTube aan',ytOff:'YouTube',ytPoster:'YouTube start samen met de timer',ytMissing:'Nog geen YouTube-kanaal gekozen voor deze leeftijd',ytNote:'In deze preview kan YouTube niet spelen. In de live versie op je eigen domein wel.',calTitle:'Stickerkalender',got:'Je hebt {n} verdiend!',calLegend:'<b>Kleurrijk monster</b>: ochtend én avond gepoetst<br><b>Bleek monster</b>: één keer gepoetst',days:['ma','di','wo','do','vr','za','zo'],locale:'nl-BE',
+ of:'stickers van',fullDays:'volle dagen (2×)',streak:'langste reeks dagen',demo:'Voorbeeldstickers voor de demo. Echte stickers komen alleen na 2 minuten poetsen.',clear:'Demo wissen',
+ done:'Super! {s}sticker verdiend.',had:'Goed gepoetst! De {s}sticker had je vandaag al.',morning:'ochtend',evening:'avond',Morning:'Ochtend',Evening:'Avond',
+ pasteTitle:'Welke tandpasta past?',timerT:'Poetstimer',pasteRef:'Dat hangt af van de tandjes die er al zijn en of je kindje al kan spuwen. Vul de tandjeskaart in, dan krijg je het juiste advies.',toTeeth:'Naar de tandjeskaart',seeOral:'Bekijk mondverzorging',
+ musicOnly:'Alleen muziek',mirror:'Leg de gsm weg en kijk samen in de spiegel',words:['een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'],
+ viewHint:'Zoals jij in het mondje kijkt',sideRight:'← rechts van je kindje',sideLeft:'links van je kindje →',upper:'Boven',lower:'Onder',of20:'van 20 tandjes',
+ tnames:['centrale snijtand','laterale snijtand','hoektand','eerste kies','tweede kies'],sideR:'rechts',sideL:'links',jawU:'boven',jawL:'onder',
+ tapHint:'Tik op een tandje dat is doorgekomen.',ageRange:'Meestal tussen {a} en {b} maanden',orderTxt:'Komt vaak als {n}e paar door, van de 10',
+ dateLbl:'Doorgekomen op',markBtn:'Tandje is doorgekomen',unmarkBtn:'Toch niet doorgekomen',saveDate:'Datum opslaan',through:'Doorgekomen',notYet:'Nog niet doorgekomen',
+ spitQ:'Kan je kindje al spuwen?',yes:'Ja',no:'Nee',phase:'Fase',
+ p0t:'Nog geen tandjes',p0:'Maak het mondje alvast vertrouwd: veeg na de voeding het tandvlees zacht af met een vochtig doekje. Zo wordt poetsen later een gewone gewoonte.',
+ p1t:'De eerste tandjes zijn er: tijd om te poetsen',p1:'Poets twee keer per dag met een zacht babytandenborsteltje. Begin met de fluoridevrije tandpasta met HAP en xylitol, die past zolang je kindje nog niet kan spuwen.',p1l:'Bekijk de fluoridevrije tandpasta',
+ p2t:'Je kindje kan spuwen: tijd voor Kids 2+',p2:'Nu je kindje na het poetsen kan uitspuwen, is het moment om over te stappen naar Kids 2+ met 1000 ppm fluoride.',p2l:'Bekijk Kids 2+',
+ p3t:'Proficiat, een volledig melkgebit!',p3:'Alle 20 melktandjes zijn er. Blijf twee keer per dag poetsen, zo blijven ze gezond tot de grote tanden komen.',
+ tempo:'Elk kind heeft zijn eigen tempo. De leeftijden en volgorde zijn een indicatie, geen norm. Volgens Kind en Gezin komt het eerste tandje rond 6 maanden en is het melkgebit rond 2,5 jaar compleet. Bij vragen: tandarts of consultatiebureau.',
+ mailTitle:'Stuur mijn tandjeskaart naar mijn mail',mailIntro:'Je krijgt een overzicht van de doorgekomen tandjes met hun datum. Handig als back-up als je van gsm wisselt.',
+ mailLabel:'Je e-mailadres',newsOpt:'Ja, ik wil ook de Babyton-nieuwsbrief ontvangen (niet verplicht)',mailBtn:'Stuur mijn tandjeskaart',
+ privacy:'We bewaren geen naam of andere gegevens van je kindje. De tandjeskaart staat alleen op deze gsm.',badMail:'Vul een geldig e-mailadres in.',noTeeth:'Vink eerst minstens één tandje aan.',
+ subj:'Jouw tandjeskaart van Babyton',prevHead:'Voorbeeld van de mail',protoSend:'Prototype: er wordt nog niets verstuurd. In de live versie gaan deze gegevens naar Brevo:',
+wxHome:'Mijn weer',wxNow:'Vandaag in <b>{p}</b>: {t}°, wind {w} km/u, UV {u}',wxSet:'Toon het echte weer van vandaag',wxOther:'Andere plaats',wxFail:'Het weer van vandaag kon niet geladen worden.',locT:'Waar ben je?',locGeo:'Gebruik mijn locatie',locOr:'Of zoek je gemeente:',locSearch:'Zoek',locHere:'jouw buurt',locNone:'Geen gemeente gevonden.',locDenied:'Je locatie is niet beschikbaar. Zoek je gemeente.',uvToday:'{c} · UV-index vandaag {u}',
+  wxQ:'Hoe is het weer vandaag?',seeSeason:'Bekijk seizoensbescherming',atBabyton:'{s} bij Babyton',uvTxt:'{c} · typische UV-index rond {u} in België',
+ evTitle:'Metingen (prototype)',evNote:'In de live versie gaan deze events naar je analysetool. Evaluatie na 2 à 3 maanden.',
+ privLink:'Privacy',cookieLink:'Cookie-instellingen',cText:'BuBu gebruikt enkel analytische cookies om de app te verbeteren, en alleen als jij dat goed vindt.',cYes:'Akkoord',cNo:'Liever niet',privT:'Privacy bij BuBu',
+ privHTML:`<p>BuBu is een app van Babyton Benelux. We houden het eenvoudig: zo weinig mogelijk gegevens, en wat over je kindje gaat, blijft op je gsm.</p>
+<h4>Wie is verantwoordelijk?</h4><p>Malin Agency Comm.V (Babyton Benelux), Lepelemstraat 32, <span class="ph">[postcode en gemeente]</span>, ondernemingsnummer <span class="ph">[BE 0…]</span>. Vragen: hello@babyton.be</p>
+<h4>Wat blijft alleen op je gsm?</h4><ul><li>Per kindje: de naam of bijnaam die je invult, het gekozen monstertje en de geboortemaand en het geboortejaar.</li><li>De stickerkalender, de tandjeskaart met datums, het antwoord op "kan spuwen" en je keuzes in de app.</li></ul><p>Die gegevens worden niet naar ons of naar anderen verstuurd. Wis je de app of je browsergegevens, dan zijn ze weg.</p>
+<h4>Weer</h4><p>Geef je je locatie of gemeente op, dan vragen we het weer van vandaag op bij een externe weerdienst (Open-Meteo). We sturen daarvoor alleen een afgeronde positie mee en bewaren die niet.</p>
+<h4>E-mail (tandjeskaart en nieuwsbrief)</h4><p>Vraag je je tandjeskaart per mail, dan gebruiken we je e-mailadres om die te versturen via onze mailpartner Brevo. Met een apart vinkje kun je je ook inschrijven voor de nieuwsbrief. Dat is niet verplicht. Je kunt je altijd uitschrijven via de link onderaan elke mail. Je adres bewaren we tot je je uitschrijft of ons vraagt het te wissen.</p>
+<h4>YouTube</h4><p>Zet je zelf YouTube aan, dan speelt de video via YouTube (Google) in de privacyvriendelijke modus. YouTube kan dan gegevens verwerken volgens zijn eigen privacybeleid.</p>
+<h4>Statistieken</h4><p>Alleen als je "Akkoord" kiest, meten we anoniem hoe de app gebruikt wordt (bijvoorbeeld hoe vaak een tandje wordt aangevinkt) met Google Analytics. Zo kunnen we BuBu verbeteren. Je kunt dit altijd wijzigen via "Cookie-instellingen". De gegevens worden maximaal 14 maanden bewaard.</p>
+<h4>Delen op Instagram</h4><p>Het beeld van een volle kaart wordt op je gsm gemaakt. Je kiest zelf of en waar je het deelt.</p>
+<h4>Hosting</h4><p>De app staat bij GitHub Pages. Zoals elke website registreert de server technische gegevens zoals je IP-adres om de app veilig te laten werken.</p>
+<h4>Je rechten</h4><p>Je mag je gegevens inkijken, laten verbeteren of wissen, en je toestemming intrekken. Mail naar hello@babyton.be. Ben je niet tevreden, dan kun je klacht indienen bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).</p>
+<p class="fine">Laatst bijgewerkt: november 2026</p>`,
+ kmT:'Voor wie poetsen we?',kmI:'Kies per kindje een monstertje en de geboortemaand. BuBu zet dan meteen de juiste muziek of het juiste filmpje klaar.',kmAdd:'+ Nog een kindje',kmOk:'Klaar',kmRm:'Verwijderen',kmBorn:'Geboren in',kmP:'De naam en de geboortemaand blijven alleen op deze gsm.',kmName:'Naam of bijnaam',kidEdit:'Kinderen wijzigen',whoT:'Wie gaat er poetsen?',whoEdit:'Kindje toevoegen of wijzigen',otherKid:'Ander kind',calOf:'Stickerkalender van',shMonthT2:'De stickerkaart van {m}',shMonthM2:'{n} stickers verdiend. Knap gepoetst!',capMonth2:'Mijn stickerkaart van deze maand, bijgehouden met BuBu! @babytonbenelux #BuBu #babyton',imgMonth2:'Mijn stickerkaart',wxIn:'Vandaag in',wxWind:'wind {w} km/u',wxUv:'UV {u}',months:['jan','feb','maa','apr','mei','jun','jul','aug','sep','okt','nov','dec'],mo:'mnd',yr:'jaar',ageHint:'Voor {a} staat {f} klaar. Je kunt altijd iets anders kiezen.',
+ shBtn:'Post dit op je Instagram',shMonthT:'Proficiat, een volle kaart!',shMonthM:'{m}: elke dag ochtend én avond gepoetst. Daar mag je trots op zijn!',shTeethT:'Alle 20 melktandjes zijn er!',shTeethM:'Een volledig melkgebit. Deel dit mooie moment.',capMonth:'Volle stickerkaart gehaald met BuBu! @babytonbenelux #BuBu #babyton',capTeeth:'Alle 20 melktandjes! Bijgehouden met BuBu. @babytonbenelux #BuBu #babyton',shCopied:'De tekst met @babytonbenelux is gekopieerd: plak hem in je bericht. Tag ons ook op de foto.',shFallback:'Delen lukt niet vanaf hier. Houd de afbeelding ingedrukt om ze te bewaren en plaats ze op Instagram. Vergeet @babytonbenelux niet!',imgMonth:'Volle stickerkaart!',imgTeeth:'20 melktandjes!',demoPop:'Bekijk de pop-up (demo)',
+ ev:{tooth_checked:'Tandje aangevinkt',share_open:'Volle kaart pop-up',share_click:'Klik Instagram',advice_viewed:'Fase-advies bekeken',product_click:'Klik naar product',mail_sent:'Mail verstuurd',newsletter_optin:'Inschrijving nieuwsbrief'},
+ note:'BuBu geeft algemene tips, geen medisch advies. Bij twijfel: vraag het je tandarts of huisarts.',prevM:'Vorige maand',nextM:'Volgende maand',startBtn:'Start'},
+fr:{tabBrush:'Minuteur',tabStickers:'Autocollants',tabTeeth:'Mes dents',tabSeason:'Notre météo',restart:'Recommencer',start:'Démarrer',pause:'Pause',resume:'Reprendre',paused:'En pause',
+ idle:'',brushing:'',zones:['En haut à gauche','En haut à droite','En bas à gauche','En bas à droite'],
+ winOk:'Super !',chooseFilm:'Choisissez une musique ou une animation',moreFilmsT:'Choisir autre chose',fewerFilms:'Afficher seulement mon choix',ytOn:'YouTube activé',ytOff:'YouTube',ytPoster:'YouTube démarre avec le minuteur',ytMissing:'Pas encore de chaîne YouTube choisie pour cet âge',ytNote:'Dans cet aperçu, YouTube ne peut pas être lu. Dans la version en ligne, oui.',calTitle:'Calendrier d’autocollants',got:'Tu as gagné {n} !',calLegend:'<b>Monstre en couleur</b> : brossage matin et soir<br><b>Monstre pâle</b> : un seul brossage',days:['lu','ma','me','je','ve','sa','di'],locale:'fr-BE',
+ of:'autocollants sur',fullDays:'jours complets (2×)',streak:'plus longue série (jours)',demo:'Autocollants d’exemple pour la démo. Les vrais ne s’obtiennent qu’après 2 minutes de brossage.',clear:'Effacer la démo',
+ done:'Bravo ! Autocollant du {s} gagné.',had:'Bien brossé ! L’autocollant du {s} est déjà gagné aujourd’hui.',morning:'matin',evening:'soir',Morning:'matin',Evening:'soir',
+ pasteTitle:'Quel dentifrice choisir ?',timerT:'Minuteur de brossage',pasteRef:'Cela dépend des dents déjà sorties et du fait que votre enfant sache cracher ou non. Remplissez la carte des dents pour recevoir le bon conseil.',toTeeth:'Vers la carte des dents',seeOral:'Voir l’hygiène bucco-dentaire',
+ musicOnly:'Musique uniquement',mirror:'Posez le téléphone et regardez ensemble dans le miroir',words:['un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'],
+ viewHint:'Comme vous regardez dans sa bouche',sideRight:'← droite de votre enfant',sideLeft:'gauche de votre enfant →',upper:'Haut',lower:'Bas',of20:'dents sur 20',
+ tnames:['incisive centrale','incisive latérale','canine','première molaire','deuxième molaire'],sideR:'droite',sideL:'gauche',jawU:'du haut',jawL:'du bas',
+ tapHint:'Touchez une dent qui est sortie.',ageRange:'Généralement entre {a} et {b} mois',orderTxt:'Sort souvent en {n}e paire, sur 10',
+ dateLbl:'Sortie le',markBtn:'La dent est sortie',unmarkBtn:'Finalement pas encore',saveDate:'Enregistrer la date',through:'Sortie',notYet:'Pas encore sortie',
+ spitQ:'Votre enfant sait-il déjà cracher ?',yes:'Oui',no:'Non',phase:'Étape',
+ p0t:'Pas encore de dents',p0:'Habituez déjà sa bouche : après le repas, essuyez doucement les gencives avec un linge humide. Le brossage deviendra ensuite une habitude toute naturelle.',
+ p1t:'Les premières dents sont là : place au brossage',p1:'Brossez deux fois par jour avec une brosse à dents bébé souple. Commencez avec le dentifrice sans fluor à l’HAP et au xylitol, adapté tant que votre enfant ne sait pas encore cracher.',p1l:'Voir le dentifrice sans fluor',
+ p2t:'Votre enfant sait cracher : place à Kids 2+',p2:'Maintenant que votre enfant recrache après le brossage, c’est le moment de passer à Kids 2+ avec 1000 ppm de fluor.',p2l:'Voir Kids 2+',
+ p3t:'Félicitations, toutes les dents de lait !',p3:'Les 20 dents de lait sont là. Continuez à brosser deux fois par jour pour les garder en bonne santé jusqu’aux dents définitives.',
+ tempo:'Chaque enfant a son propre rythme. Les âges et l’ordre sont indicatifs, pas une norme. Selon Kind en Gezin, la première dent sort vers 6 mois et toutes les dents de lait sont là vers 2 ans et demi. Pour toute question : dentiste ou consultation ONE.',
+ mailTitle:'Envoyer ma carte des dents par e-mail',mailIntro:'Vous recevez un aperçu des dents sorties avec leur date. Pratique comme sauvegarde si vous changez de téléphone.',
+ mailLabel:'Votre adresse e-mail',newsOpt:'Oui, je souhaite aussi recevoir la newsletter Babyton (facultatif)',mailBtn:'Envoyer ma carte des dents',
+ privacy:'Nous ne conservons ni le nom ni d’autres données de votre enfant. La carte des dents reste uniquement sur ce téléphone.',badMail:'Indiquez une adresse e-mail valide.',noTeeth:'Cochez d’abord au moins une dent.',
+ subj:'Votre carte des dents Babyton',prevHead:'Aperçu de l’e-mail',protoSend:'Prototype : rien n’est encore envoyé. Dans la version en ligne, ces données vont vers Brevo :',
+wxHome:'Ma météo',wxNow:'Aujourd’hui à <b>{p}</b> : {t}°, vent {w} km/h, UV {u}',wxSet:'Afficher la vraie météo du jour',wxOther:'Autre lieu',wxFail:'La météo du jour n’a pas pu être chargée.',locT:'Où êtes-vous ?',locGeo:'Utiliser ma position',locOr:'Ou cherchez votre commune :',locSearch:'Chercher',locHere:'votre quartier',locNone:'Aucune commune trouvée.',locDenied:'Votre position n’est pas disponible. Cherchez votre commune.',uvToday:'{c} · indice UV aujourd’hui {u}',
+  wxQ:'Quel temps fait-il aujourd’hui ?',seeSeason:'Voir la protection saisonnière',atBabyton:'{s} chez Babyton',uvTxt:'{c} · indice UV typique autour de {u} en Belgique',
+ evTitle:'Mesures (prototype)',evNote:'Dans la version en ligne, ces événements vont vers votre outil d’analyse. Évaluation après 2 à 3 mois.',
+ privLink:'Confidentialité',cookieLink:'Paramètres des cookies',cText:'BuBu utilise uniquement des cookies analytiques pour améliorer l’app, et seulement si vous êtes d’accord.',cYes:'D’accord',cNo:'Non merci',privT:'Confidentialité chez BuBu',
+ privHTML:`<p>BuBu est une app de Babyton Benelux. Nous faisons simple : le moins de données possible, et ce qui concerne votre enfant reste sur votre téléphone.</p>
+<h4>Qui est responsable ?</h4><p>Malin Agency Comm.V (Babyton Benelux), Lepelemstraat 32, <span class="ph">[code postal et commune]</span>, numéro d’entreprise <span class="ph">[BE 0…]</span>. Questions : hello@babyton.be</p>
+<h4>Ce qui reste uniquement sur votre téléphone</h4><ul><li>Par enfant : le prénom ou surnom que vous indiquez, le petit monstre choisi et le mois et l’année de naissance.</li><li>Le calendrier d’autocollants, la carte des dents avec les dates, la réponse à « sait cracher » et vos choix dans l’app.</li></ul><p>Ces données ne sont envoyées ni à nous ni à des tiers. Si vous supprimez l’app ou les données de votre navigateur, elles disparaissent.</p>
+<h4>Météo</h4><p>Si vous indiquez votre position ou votre commune, nous demandons la météo du jour à un service météo externe (Open-Meteo). Nous n’envoyons qu’une position arrondie et ne la conservons pas.</p>
+<h4>E-mail (carte des dents et newsletter)</h4><p>Si vous demandez votre carte des dents par e-mail, nous utilisons votre adresse pour l’envoyer via notre partenaire e-mail Brevo. Une case séparée vous permet de vous inscrire à la newsletter. Ce n’est pas obligatoire. Vous pouvez vous désinscrire à tout moment via le lien en bas de chaque e-mail. Nous conservons votre adresse jusqu’à votre désinscription ou votre demande de suppression.</p>
+<h4>YouTube</h4><p>Si vous activez YouTube vous-même, la vidéo est lue via YouTube (Google) en mode de confidentialité renforcée. YouTube peut alors traiter des données selon sa propre politique de confidentialité.</p>
+<h4>Statistiques</h4><p>Uniquement si vous choisissez « D’accord », nous mesurons de façon anonyme l’utilisation de l’app (par exemple combien de fois une dent est cochée) avec Google Analytics, pour améliorer BuBu. Vous pouvez modifier ce choix à tout moment via « Paramètres des cookies ». Les données sont conservées 14 mois maximum.</p>
+<h4>Partager sur Instagram</h4><p>L’image d’une carte complète est créée sur votre téléphone. Vous choisissez vous-même si et où vous la partagez.</p>
+<h4>Hébergement</h4><p>L’app est hébergée par GitHub Pages. Comme pour tout site web, le serveur enregistre des données techniques comme votre adresse IP pour fonctionner en toute sécurité.</p>
+<h4>Vos droits</h4><p>Vous pouvez consulter, corriger ou supprimer vos données et retirer votre consentement. Écrivez à hello@babyton.be. En cas d’insatisfaction, vous pouvez porter plainte auprès de l’Autorité de protection des données (autoriteprotectiondonnees.be).</p>
+<p class="fine">Dernière mise à jour : novembre 2026</p>`,
+ kmT:'Pour qui brosse-t-on ?',kmI:'Choisissez un petit monstre et le mois de naissance pour chaque enfant. BuBu prépare directement la bonne musique ou la bonne animation.',kmAdd:'+ Un autre enfant',kmOk:'C’est parti',kmRm:'Supprimer',kmBorn:'Né(e) en',kmP:'Le prénom et le mois de naissance restent uniquement sur ce téléphone.',kmName:'Prénom ou surnom',kidEdit:'Modifier les enfants',whoT:'Qui va se brosser les dents ?',whoEdit:'Ajouter ou modifier un enfant',otherKid:'Autre enfant',calOf:'Calendrier de',shMonthT2:'La carte d’autocollants de {m}',shMonthM2:'{n} autocollants gagnés. Bravo pour le brossage !',capMonth2:'Ma carte d’autocollants du mois, suivie avec BuBu ! @babytonbenelux #BuBu #babyton',imgMonth2:'Ma carte d’autocollants',wxIn:'Aujourd’hui à',wxWind:'vent {w} km/h',wxUv:'UV {u}',months:['jan','fév','mar','avr','mai','juin','juil','août','sep','oct','nov','déc'],mo:'mois',yr:'ans',ageHint:'Pour {a}, {f} est prêt. Vous pouvez toujours choisir autre chose.',
+ shBtn:'Publier sur ton Instagram',shMonthT:'Bravo, une carte complète !',shMonthM:'{m} : chaque jour brossé matin et soir. Il y a de quoi être fier !',shTeethT:'Les 20 dents de lait sont là !',shTeethM:'Toutes les dents de lait. Partagez ce beau moment.',capMonth:'Carte d’autocollants complète avec BuBu ! @babytonbenelux #BuBu #babyton',capTeeth:'Les 20 dents de lait ! Suivies avec BuBu. @babytonbenelux #BuBu #babyton',shCopied:'Le texte avec @babytonbenelux est copié : collez-le dans votre publication. Identifiez-nous aussi sur la photo.',shFallback:'Le partage ne fonctionne pas d’ici. Appuyez longuement sur l’image pour l’enregistrer et publiez-la sur Instagram. N’oubliez pas @babytonbenelux !',imgMonth:'Carte complète !',imgTeeth:'20 dents de lait !',demoPop:'Voir la pop-up (démo)',
+ ev:{tooth_checked:'Dent cochée',share_open:'Pop-up carte complète',share_click:'Clic Instagram',advice_viewed:'Conseil d’étape vu',product_click:'Clic vers produit',mail_sent:'E-mail envoyé',newsletter_optin:'Inscription newsletter'},
+ note:'BuBu donne des conseils généraux, pas un avis médical. En cas de doute : demandez à votre dentiste ou médecin.',prevM:'Mois précédent',nextM:'Mois suivant',startBtn:'Commencer'},
+en:{tabBrush:'Brush timer',tabStickers:'Stickers',tabTeeth:'My teeth',tabSeason:'Our weather',restart:'Restart',start:'Start',pause:'Pause',resume:'Continue',paused:'Paused',
+ idle:'',brushing:'',zones:['Top left','Top right','Bottom left','Bottom right'],
+ winOk:'Great!',chooseFilm:'Choose music or an animation',moreFilmsT:'Choose something else',fewerFilms:'Show only my choice',ytOn:'YouTube on',ytOff:'YouTube',ytPoster:'YouTube starts together with the timer',ytMissing:'No YouTube channel chosen for this age yet',ytNote:'YouTube can’t play in this preview. It works in the live version.',calTitle:'Sticker calendar',got:'You earned {n}!',calLegend:'<b>Colourful monster</b>: brushed morning and evening<br><b>Pale monster</b>: brushed once',days:['Mo','Tu','We','Th','Fr','Sa','Su'],locale:'en-GB',
+ of:'stickers of',fullDays:'full days (2×)',streak:'longest streak (days)',demo:'Example stickers for the demo.',clear:'Clear demo',
+ done:'Great! {s} sticker earned.',had:'Well brushed! You already have today’s {s} sticker.',morning:'morning',evening:'evening',Morning:'Morning',Evening:'Evening',
+ pasteTitle:'Which toothpaste fits?',timerT:'Brush timer',pasteRef:'That depends on the teeth that are already through and whether your child can spit. Fill in the tooth map and you’ll get the right advice.',toTeeth:'Go to the tooth map',seeOral:'See oral care',
+ musicOnly:'Music only',mirror:'Put the phone down and look in the mirror together',words:['one','two','three','four','five','six','seven','eight','nine','ten'],
+ viewHint:'As you look into the little mouth',sideRight:'← your child’s right',sideLeft:'your child’s left →',upper:'Top',lower:'Bottom',of20:'of 20 teeth',
+ tnames:['central incisor','lateral incisor','canine','first molar','second molar'],sideR:'right',sideL:'left',jawU:'upper',jawL:'lower',
+ tapHint:'Tap a tooth that has come through.',ageRange:'Usually between {a} and {b} months',orderTxt:'Often comes through as pair {n} of 10',
+ dateLbl:'Came through on',markBtn:'This tooth is through',unmarkBtn:'Not through after all',saveDate:'Save date',through:'Through',notYet:'Not through yet',
+ spitQ:'Can your child spit yet?',yes:'Yes',no:'No',phase:'Phase',
+ p0t:'No teeth yet',p0:'Get the little mouth used to it: gently wipe the gums with a damp cloth after feeding. That way brushing becomes a normal habit later.',
+ p1t:'The first teeth are here: time to brush',p1:'Brush twice a day with a soft baby toothbrush. Start with the fluoride-free toothpaste with HAP and xylitol, which suits children who can’t spit yet.',p1l:'See the fluoride-free toothpaste',
+ p2t:'Your child can spit: time for Kids 2+',p2:'Now that your child can spit after brushing, it’s time to switch to Kids 2+ with 1000 ppm fluoride.',p2l:'See Kids 2+',
+ p3t:'Congratulations, a full set of milk teeth!',p3:'All 20 milk teeth are here. Keep brushing twice a day so they stay healthy until the big teeth come.',
+ tempo:'Every child has their own pace. Ages and order are a guide, not a rule. The first tooth usually appears around 6 months and the milk teeth are usually complete around 2.5 years. Questions? Ask your dentist or doctor.',
+ mailTitle:'Send my tooth map to my e-mail',mailIntro:'You get an overview of the teeth that are through, with their dates.',
+ mailLabel:'Your e-mail address',newsOpt:'Yes, I also want the Babyton newsletter (optional)',mailBtn:'Send my tooth map',
+ privacy:'We don’t store any name or other data about your child. The tooth map stays on this phone only.',badMail:'Please enter a valid e-mail address.',noTeeth:'First tick at least one tooth.',
+ subj:'Your Babyton tooth map',prevHead:'Preview of the e-mail',protoSend:'Prototype: nothing is sent yet.',
+ wxHome:'My weather',wxNow:'Today in <b>{p}</b>: {t}°, wind {w} km/h, UV {u}',wxSet:'Show today’s real weather',wxOther:'Other place',wxFail:'Today’s weather could not be loaded.',locT:'Where are you?',locGeo:'Use my location',locOr:'Or search your town:',locSearch:'Search',locHere:'your area',locNone:'No town found.',locDenied:'Your location is not available. Search your town.',uvToday:'{c} · UV index today {u}',
+ wxQ:'What’s the weather like today?',seeSeason:'See seasonal protection',atBabyton:'{s} at Babyton',uvTxt:'{c} · typical UV index around {u}',
+ evTitle:'Measurements',evNote:'',
+ privLink:'Privacy',cookieLink:'Cookie settings',cText:'BuBu only uses analytics cookies to improve the app, and only if you agree.',cYes:'Accept',cNo:'No thanks',privT:'Privacy at BuBu',
+ privHTML:`<p>BuBu is an app by Babyton. We keep it simple: as little data as possible, and everything about your child stays on your phone.</p>
+<h4>Who is responsible?</h4><p><span class="ph">[Babyton company name, address, registration number]</span>. Questions: <span class="ph">[e-mail]</span></p>
+<h4>What stays only on your phone?</h4><ul><li>Per child: the name or nickname you enter, the chosen little monster and the month and year of birth.</li><li>The sticker calendar, the tooth map with dates, the answer to “can spit” and your choices in the app.</li></ul><p>This data is not sent to us or to anyone else. If you delete the app or your browser data, it is gone.</p>
+<h4>Weather</h4><p>If you share your location or town, we ask an external weather service (Open-Meteo) for today’s weather. We only send a rounded position and do not store it.</p>
+<h4>YouTube</h4><p>If you choose YouTube, the video plays via YouTube (Google) in privacy-enhanced mode. YouTube may then process data under its own privacy policy.</p>
+<h4>Statistics</h4><p>Only if you choose “Accept” do we measure anonymously how the app is used, to improve BuBu. You can change this at any time via “Cookie settings”.</p>
+<h4>Sharing on Instagram</h4><p>The image of your sticker card is created on your phone. You decide whether and where to share it.</p>
+<h4>Hosting</h4><p>The app is hosted on GitHub Pages. Like any website, the server logs technical data such as your IP address to keep the app running safely.</p>
+<h4>Your rights</h4><p>You may access, correct or delete your data and withdraw your consent. Contact us at <span class="ph">[e-mail]</span>. You can also lodge a complaint with the data protection authority in your country.</p>
+<p class="fine">Last updated: December 2026</p>`,
+ kmT:'Who are we brushing for?',kmI:'Choose a little monster and the month of birth for each child. BuBu then sets up the right music or animation straight away.',kmAdd:'+ Another child',kmOk:'Done',kmRm:'Remove',kmBorn:'Born in',kmP:'The name and month of birth stay on this phone only.',kmName:'Name or nickname',kidEdit:'Edit children',whoT:'Who’s brushing?',whoEdit:'Add or edit a child',otherKid:'Other child',calOf:'Sticker calendar of',shMonthT2:'The sticker card for {m}',shMonthM2:'{n} stickers earned. Well brushed!',capMonth2:'My sticker card this month, kept with BuBu! __IG__ #BuBu #babyton',imgMonth2:'My sticker card',wxIn:'Today in',wxWind:'wind {w} km/h',wxUv:'UV {u}',months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mo:'mo',yr:'yrs',ageHint:'For {a}, {f} is ready. You can always choose something else.',
+ shBtn:'Post this on your Instagram',shMonthT:'Congratulations, a full card!',shMonthM:'{m}: brushed morning and evening every day. Be proud!',shTeethT:'All 20 milk teeth are here!',shTeethM:'A full set of milk teeth. Share this lovely moment.',capMonth:'Full sticker card with BuBu! __IG__ #BuBu #babyton',capTeeth:'All 20 milk teeth! Kept with BuBu. __IG__ #BuBu #babyton',shCopied:'The text with __IG__ has been copied: paste it into your post.',shFallback:'Sharing doesn’t work from here. Press and hold the image to save it and post it on Instagram. Don’t forget __IG__!',imgMonth:'Full sticker card!',imgTeeth:'20 milk teeth!',demoPop:'See the pop-up (demo)',
+ ev:{tooth_checked:'Tooth ticked',share_open:'Card pop-up',share_click:'Instagram click',advice_viewed:'Advice viewed',product_click:'Product click',mail_sent:'Mail sent',newsletter_optin:'Newsletter sign-up'},
+ note:'BuBu gives general tips, not medical advice. If in doubt, ask your dentist or doctor.',prevM:'Previous month',nextM:'Next month',startBtn:'Start'},
+es:{tabBrush:'Cepillar',tabStickers:'Pegatinas',tabTeeth:'Mis dientes',tabSeason:'Nuestro tiempo',restart:'Empezar de nuevo',start:'Empezar',pause:'Pausa',resume:'Seguir',paused:'En pausa',
+ idle:'',brushing:'',zones:['Arriba a la izquierda','Arriba a la derecha','Abajo a la izquierda','Abajo a la derecha'],
+ winOk:'¡Genial!',chooseFilm:'Elige música o una animación',moreFilmsT:'Elegir otra cosa',fewerFilms:'Mostrar solo mi elección',ytOn:'YouTube activado',ytOff:'YouTube',ytPoster:'YouTube empieza junto con el temporizador',ytMissing:'Todavía no hay canal de YouTube para esta edad',ytNote:'YouTube no se puede reproducir en esta vista previa.',calTitle:'Calendario de pegatinas',got:'¡Has ganado a {n}!',calLegend:'<b>Monstruo de colores</b>: cepillado mañana y noche<br><b>Monstruo pálido</b>: cepillado una vez',days:['lu','ma','mi','ju','vi','sá','do'],locale:'es-ES',
+ of:'pegatinas de',fullDays:'días completos (2×)',streak:'racha más larga (días)',demo:'Pegatinas de ejemplo para la demo.',clear:'Borrar demo',
+ done:'¡Genial! Pegatina de la {s} conseguida.',had:'¡Bien cepillado! Ya tenías la pegatina de la {s} de hoy.',morning:'mañana',evening:'noche',Morning:'mañana',Evening:'noche',
+ pasteTitle:'¿Qué pasta de dientes le va?',timerT:'Temporizador',pasteRef:'Depende de los dientes que ya han salido y de si tu hijo ya sabe escupir. Rellena el mapa de dientes y te daremos el consejo adecuado.',toTeeth:'Ir al mapa de dientes',seeOral:'Ver cuidado bucal',
+ musicOnly:'Solo música',mirror:'Deja el móvil y mirad juntos en el espejo',words:['uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'],
+ viewHint:'Tal como miras dentro de la boquita',sideRight:'← derecha de tu hijo',sideLeft:'izquierda de tu hijo →',upper:'Arriba',lower:'Abajo',of20:'de 20 dientes',
+ tnames:['incisivo central','incisivo lateral','canino','primer molar','segundo molar'],sideR:'derecho',sideL:'izquierdo',jawU:'superior',jawL:'inferior',
+ tapHint:'Toca un diente que ya haya salido.',ageRange:'Normalmente entre los {a} y los {b} meses',orderTxt:'Suele salir como el par n.º {n} de 10',
+ dateLbl:'Salió el',markBtn:'Este diente ha salido',unmarkBtn:'Al final no ha salido',saveDate:'Guardar fecha',through:'Ha salido',notYet:'Aún no ha salido',
+ spitQ:'¿Tu hijo ya sabe escupir?',yes:'Sí',no:'No',phase:'Fase',
+ p0t:'Todavía no hay dientes',p0:'Acostumbra la boquita: después de la toma, limpia suavemente las encías con una gasa húmeda. Así cepillarse será un hábito normal más adelante.',
+ p1t:'Ya salen los primeros dientes: hora de cepillar',p1:'Cepilla dos veces al día con un cepillo suave para bebés. Empieza con la pasta sin flúor con HAP y xilitol, adecuada mientras tu hijo no sepa escupir.',p1l:'Ver la pasta sin flúor',
+ p2t:'Tu hijo ya sabe escupir: hora de Kids 2+',p2:'Ahora que tu hijo puede escupir después de cepillarse, es el momento de pasar a Kids 2+ con 1000 ppm de flúor.',p2l:'Ver Kids 2+',
+ p3t:'¡Enhorabuena, todos los dientes de leche!',p3:'Ya están los 20 dientes de leche. Sigue cepillando dos veces al día para que estén sanos hasta que lleguen los definitivos.',
+ tempo:'Cada niño tiene su propio ritmo. Las edades y el orden son orientativos, no una norma. El primer diente suele salir hacia los 6 meses y la dentición de leche suele estar completa hacia los 2 años y medio. ¿Dudas? Pregunta a tu dentista o pediatra.',
+ mailTitle:'Enviar mi mapa de dientes por e-mail',mailIntro:'Recibirás un resumen de los dientes que han salido, con sus fechas.',
+ mailLabel:'Tu e-mail',newsOpt:'Sí, también quiero recibir la newsletter de Babyton (opcional)',mailBtn:'Enviar mi mapa de dientes',
+ privacy:'No guardamos ningún nombre ni otros datos de tu hijo. El mapa de dientes solo está en este móvil.',badMail:'Escribe un e-mail válido.',noTeeth:'Marca primero al menos un diente.',
+ subj:'Tu mapa de dientes de Babyton',prevHead:'Vista previa del e-mail',protoSend:'Prototipo: todavía no se envía nada.',
+ wxHome:'Mi tiempo',wxNow:'Hoy en <b>{p}</b>: {t}°, viento {w} km/h, UV {u}',wxSet:'Mostrar el tiempo real de hoy',wxOther:'Otro lugar',wxFail:'No se ha podido cargar el tiempo de hoy.',locT:'¿Dónde estás?',locGeo:'Usar mi ubicación',locOr:'O busca tu localidad:',locSearch:'Buscar',locHere:'tu zona',locNone:'No se ha encontrado la localidad.',locDenied:'Tu ubicación no está disponible. Busca tu localidad.',uvToday:'{c} · índice UV hoy {u}',
+ wxQ:'¿Qué tiempo hace hoy?',seeSeason:'Ver protección de temporada',atBabyton:'{s} en Babyton',uvTxt:'{c} · índice UV típico en torno a {u}',
+ evTitle:'Mediciones',evNote:'',
+ privLink:'Privacidad',cookieLink:'Ajustes de cookies',cText:'BuBu solo usa cookies analíticas para mejorar la app, y solo si tú quieres.',cYes:'Aceptar',cNo:'Mejor no',privT:'Privacidad en BuBu',
+ privHTML:`<p>BuBu es una app de Babyton. Lo hacemos sencillo: los mínimos datos posibles, y todo lo que se refiere a tu hijo se queda en tu móvil.</p>
+<h4>¿Quién es el responsable?</h4><p><span class="ph">[nombre de la empresa Babyton, dirección, número de registro]</span>. Preguntas: <span class="ph">[e-mail]</span></p>
+<h4>¿Qué se queda solo en tu móvil?</h4><ul><li>Por cada niño: el nombre o apodo que escribas, el monstruito elegido y el mes y año de nacimiento.</li><li>El calendario de pegatinas, el mapa de dientes con fechas, la respuesta a “sabe escupir” y tus elecciones en la app.</li></ul><p>Estos datos no se envían ni a nosotros ni a nadie. Si borras la app o los datos del navegador, desaparecen.</p>
+<h4>El tiempo</h4><p>Si indicas tu ubicación o tu localidad, pedimos el tiempo de hoy a un servicio meteorológico externo (Open-Meteo). Solo enviamos una posición redondeada y no la guardamos.</p>
+<h4>YouTube</h4><p>Si eliges YouTube, el vídeo se reproduce a través de YouTube (Google) en modo de privacidad mejorada. YouTube puede tratar datos según su propia política de privacidad.</p>
+<h4>Estadísticas</h4><p>Solo si eliges “Aceptar” medimos de forma anónima cómo se usa la app, para mejorar BuBu. Puedes cambiarlo en cualquier momento en “Ajustes de cookies”.</p>
+<h4>Compartir en Instagram</h4><p>La imagen de tu tarjeta de pegatinas se crea en tu móvil. Tú decides si la compartes y dónde.</p>
+<h4>Alojamiento</h4><p>La app está alojada en GitHub Pages. Como cualquier web, el servidor registra datos técnicos como tu dirección IP para que la app funcione de forma segura.</p>
+<h4>Tus derechos</h4><p>Puedes consultar, corregir o borrar tus datos y retirar tu consentimiento. Escríbenos a <span class="ph">[e-mail]</span>. También puedes presentar una reclamación ante la autoridad de protección de datos de tu país.</p>
+<p class="fine">Última actualización: diciembre de 2026</p>`,
+ kmT:'¿Para quién cepillamos?',kmI:'Elige un monstruito y el mes de nacimiento de cada niño. BuBu prepara enseguida la música o la animación adecuada.',kmAdd:'+ Otro niño',kmOk:'Listo',kmRm:'Eliminar',kmBorn:'Nacido en',kmP:'El nombre y el mes de nacimiento solo se guardan en este móvil.',kmName:'Nombre o apodo',kidEdit:'Editar niños',whoT:'¿Quién se va a cepillar?',whoEdit:'Añadir o editar un niño',otherKid:'Otro niño',calOf:'Calendario de',shMonthT2:'La tarjeta de pegatinas de {m}',shMonthM2:'{n} pegatinas conseguidas. ¡Muy bien cepillado!',capMonth2:'¡Mi tarjeta de pegatinas de este mes, con BuBu! __IG__ #BuBu #babyton',imgMonth2:'Mi tarjeta de pegatinas',wxIn:'Hoy en',wxWind:'viento {w} km/h',wxUv:'UV {u}',months:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mo:'m',yr:'años',ageHint:'Para {a} está listo {f}. Siempre puedes elegir otra cosa.',
+ shBtn:'Publícalo en tu Instagram',shMonthT:'¡Enhorabuena, tarjeta completa!',shMonthM:'{m}: cepillado mañana y noche todos los días. ¡Para estar orgulloso!',shTeethT:'¡Ya están los 20 dientes de leche!',shTeethM:'Todos los dientes de leche. Comparte este bonito momento.',capMonth:'¡Tarjeta de pegatinas completa con BuBu! __IG__ #BuBu #babyton',capTeeth:'¡Los 20 dientes de leche! Con BuBu. __IG__ #BuBu #babyton',shCopied:'El texto con __IG__ se ha copiado: pégalo en tu publicación.',shFallback:'No se puede compartir desde aquí. Mantén pulsada la imagen para guardarla y publícala en Instagram. ¡No olvides __IG__!',imgMonth:'¡Tarjeta completa!',imgTeeth:'¡20 dientes de leche!',demoPop:'Ver el pop-up (demo)',
+ ev:{tooth_checked:'Diente marcado',share_open:'Pop-up de tarjeta',share_click:'Clic en Instagram',advice_viewed:'Consejo visto',product_click:'Clic en producto',mail_sent:'E-mail enviado',newsletter_optin:'Alta en newsletter'},
+ note:'BuBu da consejos generales, no consejo médico. Si tienes dudas, pregunta a tu dentista o pediatra.',prevM:'Mes anterior',nextM:'Mes siguiente',startBtn:'Empezar'},
+tr:{tabBrush:'Fırçalama',tabStickers:'Çıkartmalar',tabTeeth:'Dişlerim',tabSeason:'Hava durumu',restart:'Yeniden',start:'Başla',pause:'Durdur',resume:'Devam',paused:'Durduruldu',
+ idle:'',brushing:'',zones:['Sol üst','Sağ üst','Sol alt','Sağ alt'],
+ winOk:'Süper!',chooseFilm:'Müzik ya da animasyon seç',moreFilmsT:'Başka bir şey seç',fewerFilms:'Sadece seçimimi göster',ytOn:'YouTube açık',ytOff:'YouTube',ytPoster:'YouTube zamanlayıcıyla birlikte başlar',ytMissing:'Bu yaş için henüz YouTube kanalı seçilmedi',ytNote:'Bu önizlemede YouTube oynatılamaz.',calTitle:'Çıkartma takvimi',got:'{n} kazandın!',calLegend:'<b>Renkli canavar</b>: sabah ve akşam fırçalandı<br><b>Soluk canavar</b>: bir kez fırçalandı',days:['Pt','Sa','Ça','Pe','Cu','Ct','Pz'],locale:'tr-TR',
+ of:'çıkartma /',fullDays:'tam gün (2×)',streak:'en uzun seri (gün)',demo:'Demo için örnek çıkartmalar.',clear:'Demoyu sil',
+ done:'Süper! {s} çıkartması kazanıldı.',had:'Harika fırçaladın! Bugünün {s} çıkartması zaten sende.',morning:'sabah',evening:'akşam',Morning:'Sabah',Evening:'Akşam',
+ pasteTitle:'Hangi diş macunu uygun?',timerT:'Fırçalama zamanlayıcısı',pasteRef:'Bu, çıkmış olan dişlere ve çocuğunun tükürebilip tükürememesine bağlıdır. Diş haritasını doldur, sana doğru öneriyi verelim.',toTeeth:'Diş haritasına git',seeOral:'Ağız bakımına göz at',
+ musicOnly:'Sadece müzik',mirror:'Telefonu bırakın ve birlikte aynaya bakın',words:['bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on'],
+ viewHint:'Ağzına baktığın gibi',sideRight:'← çocuğunun sağı',sideLeft:'çocuğunun solu →',upper:'Üst',lower:'Alt',of20:'/ 20 diş',
+ tnames:['orta kesici','yan kesici','köpek dişi','birinci azı','ikinci azı'],sideR:'sağ',sideL:'sol',jawU:'üst',jawL:'alt',
+ tapHint:'Çıkmış bir dişe dokun.',ageRange:'Genellikle {a} ile {b} ay arasında',orderTxt:'10 çiftten genellikle {n}. sırada çıkar',
+ dateLbl:'Çıktığı tarih',markBtn:'Bu diş çıktı',unmarkBtn:'Aslında çıkmadı',saveDate:'Tarihi kaydet',through:'Çıktı',notYet:'Henüz çıkmadı',
+ spitQ:'Çocuğun tükürebiliyor mu?',yes:'Evet',no:'Hayır',phase:'Aşama',
+ p0t:'Henüz diş yok',p0:'Ağzını şimdiden alıştır: beslenmeden sonra diş etlerini nemli bir bezle nazikçe sil. Böylece fırçalama ileride doğal bir alışkanlık olur.',
+ p1t:'İlk dişler çıktı: fırçalama zamanı',p1:'Günde iki kez yumuşak bir bebek diş fırçasıyla fırçala. Çocuğun henüz tükürmeyi bilmediği sürece HAP ve ksilitollü florürsüz diş macunuyla başla.',p1l:'Florürsüz diş macununa göz at',
+ p2t:'Çocuğun tükürebiliyor: Kids 2+ zamanı',p2:'Çocuğun artık fırçaladıktan sonra tükürebildiğine göre 1000 ppm florürlü Kids 2+’ya geçmenin zamanı geldi.',p2l:'Kids 2+’ya göz at',
+ p3t:'Tebrikler, tüm süt dişleri tamam!',p3:'20 süt dişinin hepsi çıktı. Kalıcı dişler gelene kadar sağlıklı kalmaları için günde iki kez fırçalamaya devam et.',
+ tempo:'Her çocuğun kendi temposu vardır. Yaşlar ve sıra bir yol göstericidir, kural değildir. İlk diş genellikle 6 ay civarında çıkar ve süt dişleri genellikle 2,5 yaş civarında tamamlanır. Soruların için diş hekimine ya da çocuk doktoruna danış.',
+ mailTitle:'Diş haritamı e-postama gönder',mailIntro:'Çıkan dişlerin tarihleriyle birlikte bir özetini alırsın.',
+ mailLabel:'E-posta adresin',newsOpt:'Evet, Babyton bültenini de almak istiyorum (isteğe bağlı)',mailBtn:'Diş haritamı gönder',
+ privacy:'Çocuğunun adını ya da başka verilerini saklamıyoruz. Diş haritası yalnızca bu telefonda kalır.',badMail:'Geçerli bir e-posta adresi yaz.',noTeeth:'Önce en az bir dişi işaretle.',
+ subj:'Babyton diş haritan',prevHead:'E-posta önizlemesi',protoSend:'Prototip: henüz hiçbir şey gönderilmiyor.',
+ wxHome:'Benim havam',wxNow:'Bugün <b>{p}</b>: {t}°, rüzgâr {w} km/sa, UV {u}',wxSet:'Bugünün gerçek havasını göster',wxOther:'Başka bir yer',wxFail:'Bugünün hava durumu yüklenemedi.',locT:'Neredesin?',locGeo:'Konumumu kullan',locOr:'Ya da şehrini ara:',locSearch:'Ara',locHere:'bulunduğun yer',locNone:'Şehir bulunamadı.',locDenied:'Konumun kullanılamıyor. Şehrini ara.',uvToday:'{c} · bugünkü UV indeksi {u}',
+ wxQ:'Bugün hava nasıl?',seeSeason:'Mevsimsel korumaya göz at',atBabyton:'Babyton’da {s}',uvTxt:'{c} · tipik UV indeksi yaklaşık {u}',
+ evTitle:'Ölçümler',evNote:'',
+ privLink:'Gizlilik',cookieLink:'Çerez ayarları',cText:'BuBu yalnızca uygulamayı geliştirmek için analiz çerezleri kullanır, o da sadece sen izin verirsen.',cYes:'Kabul et',cNo:'Hayır, teşekkürler',privT:'BuBu’da gizlilik',
+ privHTML:`<p>BuBu, Babyton’un bir uygulamasıdır. Basit tutuyoruz: olabildiğince az veri ve çocuğunla ilgili her şey telefonunda kalır.</p>
+<h4>Sorumlu kim?</h4><p><span class="ph">[Babyton şirket adı, adres, sicil numarası]</span>. Sorular için: <span class="ph">[e-posta]</span></p>
+<h4>Yalnızca telefonunda ne kalır?</h4><ul><li>Her çocuk için: yazdığın ad ya da takma ad, seçilen minik canavar ve doğum ayı ile yılı.</li><li>Çıkartma takvimi, tarihleriyle diş haritası, “tükürebiliyor mu” sorusunun cevabı ve uygulamadaki seçimlerin.</li></ul><p>Bu veriler ne bize ne de başkasına gönderilir. Uygulamayı ya da tarayıcı verilerini silersen bu bilgiler de silinir.</p>
+<h4>Hava durumu</h4><p>Konumunu ya da şehrini paylaşırsan bugünün hava durumunu harici bir hava servisinden (Open-Meteo) alırız. Bunun için yalnızca yuvarlanmış bir konum göndeririz ve bunu saklamayız.</p>
+<h4>YouTube</h4><p>YouTube’u seçersen video, gizliliği artırılmış modda YouTube (Google) üzerinden oynatılır. YouTube verileri kendi gizlilik politikasına göre işleyebilir.</p>
+<h4>İstatistikler</h4><p>Yalnızca “Kabul et” dersen, BuBu’yu geliştirmek için uygulamanın nasıl kullanıldığını anonim olarak ölçeriz. Bunu “Çerez ayarları” üzerinden istediğin zaman değiştirebilirsin.</p>
+<h4>Instagram’da paylaşma</h4><p>Çıkartma kartının görseli telefonunda oluşturulur. Paylaşıp paylaşmayacağına ve nerede paylaşacağına sen karar verirsin.</p>
+<h4>Barındırma</h4><p>Uygulama GitHub Pages üzerinde barındırılır. Her web sitesinde olduğu gibi sunucu, uygulamanın güvenli çalışması için IP adresin gibi teknik verileri kaydeder.</p>
+<h4>Hakların</h4><p>Verilerini görme, düzeltme ya da silme ve onayını geri çekme hakkına sahipsin. Bize <span class="ph">[e-posta]</span> adresinden yazabilirsin. Ayrıca Kişisel Verileri Koruma Kurumu’na (KVKK) şikâyette bulunabilirsin.</p>
+<p class="fine">Son güncelleme: Aralık 2026</p>`,
+ kmT:'Kimin için fırçalıyoruz?',kmI:'Her çocuk için bir minik canavar ve doğum ayını seç. BuBu hemen doğru müziği ya da animasyonu hazırlar.',kmAdd:'+ Bir çocuk daha',kmOk:'Tamam',kmRm:'Sil',kmBorn:'Doğum',kmP:'Ad ve doğum ayı yalnızca bu telefonda kalır.',kmName:'Ad ya da takma ad',kidEdit:'Çocukları düzenle',whoT:'Kim diş fırçalayacak?',whoEdit:'Çocuk ekle ya da düzenle',otherKid:'Başka çocuk',calOf:'Çıkartma takvimi:',shMonthT2:'{m} ayının çıkartma kartı',shMonthM2:'{n} çıkartma kazanıldı. Harika fırçaladın!',capMonth2:'Bu ayki çıkartma kartım, BuBu ile! __IG__ #BuBu #babyton',imgMonth2:'Çıkartma kartım',wxIn:'Bugün',wxWind:'rüzgâr {w} km/sa',wxUv:'UV {u}',months:['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],mo:'ay',yr:'yaş',ageHint:'{a} için {f} hazır. İstediğin zaman başka bir şey seçebilirsin.',
+ shBtn:'Instagram’da paylaş',shMonthT:'Tebrikler, kart doldu!',shMonthM:'{m}: her gün sabah ve akşam fırçalandı. Gurur duyabilirsin!',shTeethT:'20 süt dişinin hepsi çıktı!',shTeethM:'Tüm süt dişleri tamam. Bu güzel anı paylaş.',capMonth:'BuBu ile çıkartma kartı doldu! __IG__ #BuBu #babyton',capTeeth:'20 süt dişinin hepsi! BuBu ile takip edildi. __IG__ #BuBu #babyton',shCopied:'__IG__ içeren metin kopyalandı: gönderine yapıştır.',shFallback:'Buradan paylaşılamıyor. Kaydetmek için görsele basılı tut ve Instagram’da paylaş. __IG__ etiketini unutma!',imgMonth:'Kart doldu!',imgTeeth:'20 süt dişi!',demoPop:'Açılır pencereyi gör (demo)',
+ ev:{tooth_checked:'Diş işaretlendi',share_open:'Kart açılır penceresi',share_click:'Instagram tıklaması',advice_viewed:'Öneri görüldü',product_click:'Ürün tıklaması',mail_sent:'E-posta gönderildi',newsletter_optin:'Bülten kaydı'},
+ note:'BuBu genel ipuçları verir, tıbbi tavsiye değildir. Emin değilsen diş hekimine ya da çocuk doktoruna danış.',prevM:'Önceki ay',nextM:'Sonraki ay',startBtn:'Başla'}
+
+};
+const t=(k,v)=>{let s=T[L][k]??T.en[k]??T.nl[k];if(typeof s==='string')s=s.replace(/__IG__/g,IG);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+
+/* metingen */
+let evc=store.get('bt-ev',{});
+function track(name,props){evc[name]=(evc[name]||0)+1;store.set('bt-ev',evc);try{if(consent&&window.gtag)gtag('event',name,{lang:L,...props})}catch(e){}renderEv()}
+function renderEv(){if(!$('evs'))return;$('evs').innerHTML=Object.keys(T[L].ev).map(k=>`<span>${T[L].ev[k]}</span><b>${evc[k]||0}</b>`).join('')}
+document.addEventListener('click',e=>{const a=e.target.closest('a.shop');if(a)track('product_click',{product:a.dataset.p||''})});
+
+/* tabs */
+const TABS=['poetsen','stickers','seizoen','tandjes'];
+function show(n){document.body.dataset.tab=n;document.documentElement.dataset.tab=n;TABS.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===n);$('v-'+x).hidden=x!==n});try{history.replaceState(null,'',location.pathname+location.search+'#'+n)}catch(e){}if(n==='tandjes'){renderAdvice();requestAnimationFrame(spitBelowFold)}requestAnimationFrame(fitFirst)}
+/* eerste scherm vullen: poetsknoppen in het midden, kalender ruim, rest pas na scrollen */
+function fitFirst(){
+  const FH=window.innerHeight,H=FH-78,top=el=>el.getBoundingClientRect().top+window.scrollY;
+  if(!$('v-poetsen').hidden){const p=document.querySelector('#v-poetsen>section.pick');if(p){p.style.minHeight='';p.style.minHeight=Math.max(300,FH-top(p)+20)+'px'}}
+  if(!$('v-stickers').hidden){const c=$('cal');c.style.removeProperty('--dh');
+    const days=c.querySelectorAll('.day'),rows=Math.ceil(days.length/7),dn=c.querySelector('.dn'),dnh=dn?dn.offsetHeight:20;
+    const avail=H-top(c)-14-dnh-5*rows,w=days[0]?days[0].offsetWidth:48;
+    const dh=Math.min(Math.max(w*1.08,avail/rows),w*1.9);c.style.setProperty('--dh',Math.floor(dh)+'px');
+    const st=$('stats');st.style.marginTop='';const gap=H-(top(st)-window.scrollY+window.scrollY);st.style.marginTop=Math.max(12,Math.round(FH-top(st)+30))+'px'}
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fitFirst));
+/* tandjes: spuwvraag pas zichtbaar na scrollen */
+function spitBelowFold(){const sec=$('spit').closest('section'),d=$('detail');if(!sec||!d)return;sec.style.marginTop='';const end=d.getBoundingClientRect().bottom+window.scrollY,h=window.innerHeight;sec.style.marginTop=Math.max(44,Math.round(h-end+40))+'px'}
+window.addEventListener('resize',()=>{if(!$('v-tandjes').hidden)spitBelowFold()});
+TABS.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
+
+/* Coco + filmpjes */
+const coco=(x,y,s,open)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="62" rx="62" ry="9" fill="rgba(0,0,0,.15)"/><path d="M-58 52 Q-64 -50 0 -66 Q64 -50 58 52 Z" fill="#7fd0ff"/><path d="M-46 40 Q-50 -34 0 -48" fill="none" stroke="#c9ecff" stroke-width="6" stroke-linecap="round" opacity=".7"/><path d="M-38 -54 L-48 -78 L-26 -62Z M38 -54 L48 -78 L26 -62Z" fill="#7fd0ff"/><circle cx="-22" cy="-20" r="15" fill="#fff"/><circle cx="22" cy="-20" r="15" fill="#fff"/><circle cx="-19" cy="-18" r="7" fill="#10223f"/><circle cx="25" cy="-18" r="7" fill="#10223f"/>${open?'':'<path d="M-28 12 Q0 38 28 12 Z" fill="#10223f"/><rect x="-18" y="12" width="14" height="10" rx="2" fill="#fff"/><rect x="4" y="12" width="14" height="10" rx="2" fill="#fff"/>'}</g>`;
+const starP=(x,y,r,fill)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${fill}"/>`};
+const note=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="13" ry="10" transform="rotate(-20)" fill="${c}"/><rect x="10" y="-52" width="5" height="52" fill="${c}"/><path d="M15 -52 Q34 -44 28 -24" stroke="${c}" stroke-width="5" fill="none"/></g>`;
+const F='font-family="Nunito Sans, sans-serif"';const OL='#1b2a4a';
+const calm=(bg,c)=>`<rect width="400" height="300" fill="${bg}"/>${[[40,40],[110,70],[330,50],[260,30],[370,110],[60,120]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k%2?3:4.5}" fill="${c}" opacity=".7"/>`).join('')}<path d="M0 250 q100 -16 200 0 t200 0 v50 h-400z" fill="rgba(255,255,255,.14)"/>${MONS.map((m,k)=>`<g style="animation:parade 60s linear ${k*10}s infinite both"><g class="a" style="animation:bob 1.6s ease-in-out infinite"><image href="/img/m-${m.f}.png" x="140" y="96" width="120" height="130"/></g><text x="200" y="262" text-anchor="middle" ${F} font-weight="700" font-size="30" fill="#fff">${m.n}</text></g>`).join('')}`;
+/* tellen: monstertjes + hartje, borstel, tandpasta en vuurwerk in monsterstijl (stickerrand, oogjes) */
+const EYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#07356B" stroke-width="2"/><circle cx="${x+r*.25}" cy="${y+r*.15}" r="${r*.5}" fill="#07356B"/><circle cx="${x+r*.45}" cy="${y-r*.15}" r="${r*.18}" fill="#fff"/>`;
+const STK=(d,fill)=>`<path d="${d}" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="${d}" fill="${fill}" stroke="#07356B" stroke-width="3" stroke-linejoin="round"/>`;
+const CNT_ICON=[
+ /* hartje met snoetje */
+ (x,y)=>`<g transform="translate(${x} ${y})">${STK('M30 50 C8 36 6 18 18 14 C25 12 29 17 30 21 C31 17 35 12 42 14 C54 18 52 36 30 50Z','#e8374f')}<path d="M16 22 q2 -4 6 -5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>${EYE(24,28,5)}${EYE(36,28,5)}<path d="M25 37 q5 5 10 0" stroke="#07356B" stroke-width="2.5" fill="#fff" stroke-linecap="round"/><circle cx="18" cy="35" r="3" fill="#ff9aa8"/><circle cx="42" cy="35" r="3" fill="#ff9aa8"/></g>`,
+ /* tandenborstel-monster: borstelharen als kuif, dikke blauwe buik, grote ogen, tandjes */
+ (x,y)=>`<g transform="translate(${x} ${y})">${STK('M19 56 q-3 0 -2 -3 l2 -3 h22 l2 3 q1 3 -2 3z','#07356B')}${STK('M17 22 h26 v24 q0 8 -13 8 q-13 0 -13 -8z','#1E5FAB')}<path d="M12 33 q-5 -3 -3 -8" stroke="#07356B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 33 q5 -3 3 -8" stroke="#07356B" stroke-width="3" fill="none" stroke-linecap="round"/>${STK('M14 12 h32 a3 3 0 0 1 3 3 v6 a3 3 0 0 1 -3 3 h-32 a3 3 0 0 1 -3 -3 v-6 a3 3 0 0 1 3 -3z','#fff')}${[16,21,26,31,36,41].map((bx,k)=>`<rect x="${bx}" y="${k%2?2:4}" width="4" height="${k%2?12:10}" rx="2" fill="${k%2?'#7fd0ff':'#3f9a3c'}" stroke="#07356B" stroke-width="1.5"/>`).join('')}${EYE(24.5,31,5.5)}${EYE(35.5,31,5.5)}<path d="M23 40 q7 7 14 0z" fill="#07356B"/><path d="M25 40.3 l1.6 3 l1.6 -2.6 M34.8 40.3 l-1.6 3 l-1.6 -2.6" fill="#fff" stroke="#fff" stroke-width="1"/><circle cx="20" cy="38" r="2.5" fill="#7fd0ff" opacity=".7"/><circle cx="40" cy="38" r="2.5" fill="#7fd0ff" opacity=".7"/></g>`,
+ /* tandpasta-monster: tube als lijf, dop als hoedje, sliert als kuif, grote ogen en tandjes */
+ (x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="22" cy="55" rx="5" ry="3" fill="#07356B"/><ellipse cx="38" cy="55" rx="5" ry="3" fill="#07356B"/>${STK('M15 18 h30 l2 30 q0 4 -4 4 h-26 q-4 0 -4 -4z','#F6DED6')}<path d="M14 47 h32" stroke="#07356B" stroke-width="3"/><path d="M18 50 v-3M24 50 v-3M30 50 v-3M36 50 v-3M42 50 v-3" stroke="#07356B" stroke-width="1.5"/><path d="M16.5 25 h27" stroke="#e8374f" stroke-width="4"/><path d="M16 29 h28" stroke="#1E5FAB" stroke-width="2.5"/>${STK('M22 10 h16 v8 h-16z','#3f9a3c')}<path d="M30 10 c-8 -2 -6 -9 0 -8 c6 1 4 6 0 5" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M30 10 c-8 -2 -6 -9 0 -8 c6 1 4 6 0 5" fill="none" stroke="#7fd0ff" stroke-width="4.5" stroke-linecap="round"/><path d="M11 36 q-5 1 -5 -4" stroke="#07356B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M49 36 q5 1 5 -4" stroke="#07356B" stroke-width="3" fill="none" stroke-linecap="round"/>${EYE(24.5,34,5.5)}${EYE(35.5,34,5.5)}<path d="M23.5 42 q6.5 6 13 0z" fill="#07356B"/><path d="M26 42.3 l1.5 2.6 l1.5 -2.4 M34 42.3 l-1.5 2.6 l-1.5 -2.4" fill="#fff" stroke="#fff" stroke-width="1"/></g>`,
+ /* vuurwerk: ster met snoetje en spatten */
+ (x,y)=>`<g transform="translate(${x} ${y})">${Array.from({length:8},(_,k)=>{const a=(k*45+22)*Math.PI/180,c=['#EBBD05','#e8374f','#1E5FAB','#3f9a3c','#c42f86','#e06a10','#7fd0ff','#EBBD05'][k];return `<circle cx="${30+Math.cos(a)*25}" cy="${30+Math.sin(a)*25}" r="3.4" fill="${c}" stroke="#07356B" stroke-width="1.5"/>`}).join('')}${STK('M30 9 L35.5 22 L49.5 22.5 L38.5 31 L42.5 45 L30 37 L17.5 45 L21.5 31 L10.5 22.5 L24.5 22Z','#EBBD05')}${EYE(26,27,3.6)}${EYE(34,27,3.6)}<path d="M26.5 34 q3.5 3.5 7 0" stroke="#07356B" stroke-width="2.2" fill="#fff" stroke-linecap="round"/></g>`
+];
+/* volgorde: monstertjes en voorwerpen door elkaar, elke poetsbeurt anders; het vuurwerk blijft de finale */
+let CNT_ORDER=[0,1,2,3,4,5,6,7,8,9];
+const shuffleCnt=()=>{const a=[0,1,2,3,4,5,6,7,8];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}CNT_ORDER=[...a,9];shownN=-1};
+const cntItem=(k,x,y)=>k<6?`<image href="/img/m-${MONS[k].f}.png" x="${x+4}" y="${y+4}" width="52" height="52"/>`:`<g transform="translate(${x+30} ${y+30}) scale(.82) translate(-30 -30)">${CNT_ICON[k-6](0,0)}</g>`;
+const FILMS=[
+ {nl:['Muziekdoosje','0–1 jaar · muziek','Altijd is Kortjakje ziek, de monstertjes wandelen rustig voorbij'],fr:['Boîte à musique','0–1 an · musique','Ah ! vous dirai-je, maman, les petits monstres passent tout doucement'],en:['Music box','0–1 yrs · music','Twinkle, twinkle, the little monsters stroll slowly by'],es:['Caja de música','0–1 años · música','Estrellita, los monstruitos pasan despacito'],tr:['Müzik kutusu','0–1 yaş · müzik','Twinkle twinkle eşliğinde minik canavarlar yavaşça geçiyor'],
+  music:{bpm:84,inst:'box',n:[[72,1],[72,1],[79,1],[79,1],[81,1],[81,1],[79,2],[77,1],[77,1],[76,1],[76,1],[74,1],[74,1],[72,2],[79,1],[79,1],[77,1],[77,1],[76,1],[76,1],[74,2],[79,1],[79,1],[77,1],[77,1],[76,1],[76,1],[74,2],[72,1],[72,1],[79,1],[79,1],[81,1],[81,1],[79,2],[77,1],[77,1],[76,1],[76,1],[74,1],[74,1],[72,2]]},svg:()=>calm('#07356B','#ECF5FE')},
+ {nl:['Monster Jacob','1–2 jaar · muziek','Op de xylofoon, de monstertjes wandelen voorbij'],fr:['Monstre Jacques','1–2 ans · musique','Au xylophone, les petits monstres défilent'],en:['Monster Jacques','1–2 yrs · music','On the xylophone, the little monsters march by'],es:['Monstruo Martinillo','1–2 años · música','Con el xilófono, los monstruitos desfilan'],tr:['Canavar Jacques','1–2 yaş · müzik','Ksilofonla minik canavarlar geçit yapıyor'],
+  music:{bpm:112,inst:'mallet',n:[[72,1],[74,1],[76,1],[72,1],[72,1],[74,1],[76,1],[72,1],[76,1],[77,1],[79,2],[76,1],[77,1],[79,2],[79,0.5],[81,0.5],[79,0.5],[77,0.5],[76,1],[72,1],[79,0.5],[81,0.5],[79,0.5],[77,0.5],[76,1],[72,1],[72,1],[67,1],[72,2],[72,1],[67,1],[72,2]]},svg:()=>calm('#1E5FAB','#F9F4D1')},
+/* getekend voor peuters: grote vormen, dikke lijnen, felle kleuren, trage herhaling, vertrouwde gezichten */
+ {music:{bpm:66,inst:'pop',sub:3,chords:[48, 48, 48, 48, 48, 48, 43, 48],n:[[72,1],[72,1],[72,2/3],[74,1/3],[76,1],[76,2/3],[74,1/3],[76,2/3],[77,1/3],[79,2],[84,1/3],[84,1/3],[84,1/3],[79,1/3],[79,1/3],[79,1/3],[76,1/3],[76,1/3],[76,1/3],[72,1/3],[72,1/3],[72,1/3],[79,2/3],[77,1/3],[76,2/3],[74,1/3],[72,2]]},nl:['Bubbelbad met Coco','2–3 jaar · muziek','Coco speelt in bad, bellen zweven rustig omhoog'],fr:['Bain de bulles avec Coco','2–3 ans · musique','Coco joue dans le bain, les bulles montent doucement'],en:['Bubble bath with Coco','2–3 yrs · music','Coco plays in the bath, bubbles float gently up'],es:['Baño de burbujas con Coco','2–3 años · música','Coco juega en la bañera, las burbujas suben despacio'],tr:['Coco ile köpük banyosu','2–3 yaş · müzik','Coco banyoda oynuyor, baloncuklar yavaşça yükseliyor'],
+  svg:()=>`<defs><pattern id="tile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#bfe6ff"/><rect x="1.5" y="1.5" width="37" height="37" rx="6" fill="#d7f0ff"/></pattern></defs>
+   <rect width="400" height="300" fill="url(#tile)"/>
+   ${[[70,0,9],[150,2.5,10],[230,5,8.5],[320,1.2,11],[110,6.5,9.5],[280,3.8,10.5]].map(([x,dl,du],i)=>`<g style="animation:rise ${du}s ease-in ${dl}s infinite"><circle cx="${x}" cy="230" r="${[26,20,30,18,22,24][i]}" fill="rgba(255,255,255,.55)" stroke="${OL}" stroke-width="3.5"/><path d="M${x-12} ${222} a12 12 0 0 1 10 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>`).join('')}
+   <g class="a" style="animation:bob 2.6s ease-in-out infinite"><image href="/img/m-blauw.png" x="130" y="88" width="140" height="150"/></g>
+   <g class="a" style="animation:bob 3.4s ease-in-out .6s infinite"><path d="M298 196 q10 -24 30 -16 q6 -14 18 -4 q-4 8 -10 8 q14 6 8 22 q-20 10 -46 -10z" fill="#ffd400" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><circle cx="330" cy="186" r="3.5" fill="${OL}"/><path d="M344 186 l12 3 -12 4z" fill="#ff8a1f" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/></g>
+   ${[60,95,130,165,200,235,270,305,340].map((x,i)=>`<circle cx="${x}" cy="${203-(i%2)*6}" r="${20-(i%3)*3}" fill="#fff" stroke="${OL}" stroke-width="4"/>`).join('')}
+   <path d="M40 205 h320 v28 q0 46 -46 46 h-228 q-46 0 -46 -46z" fill="#ffffff" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M80 279 v16 M320 279 v16" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`},
+ {music:{bpm:112,inst:'pop',sub:2,chords:[48, 48, 48, 48, 41, 48, 43, 43, 48, 48, 48, 43, 43, 43, 48, 48],n:[[79,1],[76,1],[79,2],[79,1],[76,1],[79,2],[81,1],[79,1],[77,1],[76,1],[74,1],[76,1],[77,2],[76,0.5],[77,0.5],[79,1],[72,0.5],[72,0.5],[72,1],[72,0.5],[72,0.5],[72,0.5],[74,0.5],[76,0.5],[77,0.5],[79,1],[79,1],[74,0.5],[74,0.5],[77,1],[76,0.5],[74,0.5],[72,2],[0,2]]},nl:['Tel de tandjes','2–4 jaar · muziek · tellen','Het borsteltje poetst, Coco telt mee tot tien'],fr:['Compte les dents','2–4 ans · musique · compter','La brosse brosse, Coco compte jusqu’à dix'],en:['Count the teeth','2–4 yrs · music · counting','The brush brushes, Coco counts to ten'],es:['Cuenta los dientes','2–4 años · música · contar','El cepillo cepilla, Coco cuenta hasta diez'],tr:['Dişleri say','2–4 yaş · müzik · sayma','Fırça fırçalıyor, Coco ona kadar sayıyor'],count:true,
+  svg:n=>`<rect width="400" height="300" fill="#fff6e2"/>
+   <path d="M30 70 q170 -60 340 0 q-10 120 -170 130 q-160 -10 -170 -130z" fill="#ff7a93" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M60 80 q140 -40 280 0 q-20 90 -140 96 q-120 -6 -140 -96z" fill="#8a1c3a"/>
+   <path d="M120 160 q80 30 160 0 q-30 -26 -80 -26 q-50 0 -80 26z" fill="#ff9fb4"/>
+   ${Array.from({length:10},(_,i)=>{const x=74+i*27,y=70+Math.abs(i-4.5)*2.2,on=i<n;return `<g${i===n-1?' class="a pop"':''}><rect x="${x}" y="${y}" width="24" height="30" rx="8" fill="${on?'#ffffff':'#f3d6dc'}" stroke="${OL}" stroke-width="3.5"/>${on?`<path d="M${x+12} ${y-12} l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd400" stroke="${OL}" stroke-width="1.5"/>`:''}</g>`}).join('')}
+   <g style="animation:sweep 3s ease-in-out infinite"><g transform="translate(150 112) rotate(-8)"><rect x="0" y="0" width="150" height="20" rx="10" fill="#0054A6" stroke="${OL}" stroke-width="4"/><rect x="-46" y="-4" width="50" height="28" rx="8" fill="#0054A6" stroke="${OL}" stroke-width="4"/>${[0,1,2,3,4].map(k=>`<rect x="${-42+k*9}" y="-22" width="7" height="20" rx="3" fill="#fff" stroke="${OL}" stroke-width="2"/>`).join('')}</g></g>
+   <g class="a" style="animation:bob 2s ease-in-out infinite"><image href="/img/m-blauw.png" x="300" y="190" width="90" height="100"/></g>
+   <text x="40" y="262" ${F} font-weight="700" font-size="58" fill="#0054A6">${n}</text>
+   <text x="100" y="262" ${F} font-weight="600" font-size="30" fill="#c25a00">${t('words')[n-1]}</text>
+   ${Array.from({length:n},(_,i)=>`<circle cx="${48+i*24}" cy="285" r="8" fill="#ff8a1f" stroke="${OL}" stroke-width="2.5"/>`).join('')}`},
+ {music:{bpm:124,inst:'pop',sub:2,chords:[48, 48, 41, 48, 43, 43, 48, 48, 48, 48, 41, 48, 43, 43, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 41, 48, 43, 43, 48, 48],n:[[72,1],[72,1],[72,1],[67,1],[69,1],[69,1],[67,2],[76,1],[76,1],[74,1],[74,1],[72,3],[67,1],[72,1],[72,1],[72,1],[67,1],[69,1],[69,1],[67,2],[76,1],[76,1],[74,1],[74,1],[72,3],[67,0.5],[67,0.5],[72,1],[72,1],[72,1],[67,0.5],[67,0.5],[72,1],[72,1],[72,2],[72,0.5],[72,0.5],[72,1],[72,0.5],[72,0.5],[72,1],[72,0.5],[72,0.5],[72,0.5],[72,0.5],[72,1],[72,1],[72,1],[72,1],[72,1],[67,1],[69,1],[69,1],[67,2],[76,1],[76,1],[74,1],[74,1],[72,4]]},nl:['Tellen met monsters','3–6 jaar · muziek · tellen','Monstertjes, een hartje, een borstel, tandpasta en vuurwerk vullen het tienvak'],fr:['Compter avec les monstres','3–6 ans · musique · compter','Monstres, un cœur, une brosse, du dentifrice et un feu d’artifice remplissent la grille de dix'],en:['Counting with monsters','3–6 yrs · music · counting','Monsters, a heart, a brush, toothpaste and fireworks fill the ten frame'],es:['Contar con monstruos','3–6 años · música · contar','Monstruos, un corazón, un cepillo, pasta de dientes y fuegos artificiales llenan la cuadrícula'],tr:['Canavarlarla sayma','3–6 yaş · müzik · sayma','Canavarlar, bir kalp, bir fırça, diş macunu ve havai fişek on kareyi dolduruyor'],count:true,
+  svg:n=>`<rect width="400" height="300" fill="#e9f6ff"/>
+   <rect x="22" y="18" width="356" height="150" rx="22" fill="#ffffff" stroke="${OL}" stroke-width="5"/>
+   ${Array.from({length:10},(_,i)=>{const x=34+(i%5)*68,y=28+Math.floor(i/5)*68,mo=MONS[i%6];return `<rect x="${x}" y="${y}" width="60" height="60" rx="14" fill="${i<n?'#fff6e2':'#f2f7fd'}" stroke="#c9dcf3" stroke-width="3"/>${i<n?`<g${i===n-1?' class="a pop"':''}>${cntItem(CNT_ORDER[i],x,y)}</g>`:''}`}).join('')}
+   <text x="200" y="250" text-anchor="middle" ${F} font-weight="700" font-size="76" fill="#0054A6" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>
+   <text x="200" y="288" text-anchor="middle" ${F} font-weight="600" font-size="28" fill="#c25a00">${t('words')[n-1]}</text>`,
+  /* staande gsm: kader in het midden, hoeken vrij voor het poetstandje */
+  svgP:n=>`<rect width="300" height="460" fill="#e9f6ff"/>
+   <rect x="32" y="80" width="236" height="296" rx="22" fill="#ffffff" stroke="${OL}" stroke-width="5"/>
+   ${Array.from({length:10},(_,i)=>{const r=Math.floor(i/3),c=i===9?1:i%3,x=46+c*72,y=94+r*70;return `<rect x="${x}" y="${y}" width="64" height="64" rx="14" fill="${i<n?'#fff6e2':'#f2f7fd'}" stroke="#c9dcf3" stroke-width="3"/>${i<n?`<g${i===n-1?' class="a pop"':''}><g transform="translate(${x-1} ${y-1}) scale(1.1)">${cntItem(CNT_ORDER[i],0,0)}</g></g>`:''}`}).join('')}
+   <text x="150" y="425" text-anchor="middle" ${F} font-weight="700" font-size="50" fill="#0054A6" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>
+   <text x="150" y="452" text-anchor="middle" ${F} font-weight="600" font-size="20" fill="#c25a00">${t('words')[n-1]}</text>`}
+];
+/* filmkeuze: automatisch per leeftijd; een eigen keuze geldt tot het kind een nieuwe leeftijdsgroep bereikt */
+function pickFilm(){const k=KIDS.find(x=>x.id===ACTIVE)||KIDS[0];if(!k){const v=store.get('bt-film',3);return typeof v==='number'&&FILMS[v]?v:3}
+  return ageFilm(k)} /* altijd volgens leeftijd; 'Iets anders kiezen' geldt alleen voor deze keer */
+const keepFilm=()=>{const k=KIDS.find(x=>x.id===ACTIVE);store.set('bt-film',k?{f:film,b:ageFilm(k)}:film)};
+let film=pickFilm();
+const view=(f,n,p)=>p&&f.svgP?`<svg viewBox="0 0 300 460" preserveAspectRatio="xMidYMid meet" style="background:#e9f6ff">${f.svgP(n)}</svg>`:`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${f.svg(n)}</svg>`;
+const portrait=()=>document.body.classList.contains('brushing')&&window.innerHeight>window.innerWidth;
+/* YouTube per leeftijd: vul hier per optie de afspeellijst-ID in (bv. de uploads-lijst van een kanaal: UC… wordt UU…) */
+const YT=['UUtf9cFBJkHVAf2qMqF01xYg','UUBC4RQhCJWhM91DD9tY8Kcw','UUM88mtSE0zRTn5ae4EbYcuw','UUNnEOqN2qcxeSQzBimv7h7Q','UUS7H8U-n5mINVJjJsaRtGHg'];
+const YTN=['Hey Bear Sensory','Bumba NL','Pingu','Shaun the Sheep & Friends','Shaun the Sheep'];
+let ytOn={}; /* YouTube alleen via de YouTube-knop, niet bewaren */
+const ytIcon='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>';
+let showAll=false;
+function films(){
+  const kid=KIDS.length>0;$('moreFilms').hidden=!kid;$('moreFilms').textContent=showAll?t('fewerFilms'):t('moreFilmsT');
+  $('films').innerHTML=FILMS.map((f,i)=>(kid&&!showAll&&i!==film)?'':`<div class="filmrow"><button class="film" aria-pressed="${i===film}" data-i="${i}"><span class="sw">${view(f,3)}</span><span><b>${f[L][0]}</b><small>${f[L][1]}</small></span></button><button class="ytsw" data-y="${i}"  aria-label="YouTube ${f[L][0]}">${ytIcon}<span class="ytl"><b>${t('ytOff')}</b><small>${f[L][1].split(' · ')[0]}</small></span></button></div>`).join('');
+  $('films').querySelectorAll('.sw *').forEach(e=>e.style.animation='none');
+}
+let shownN=-1;
+const useYT=()=>!!ytOn[film];
+function drawFilm(force){
+  if(useYT()){if(!force)return;const id=YT[film];
+    $('film').innerHTML=tick&&id?`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(id)}&autoplay=1&rel=0&playsinline=1" title="YouTube" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      :`<div class="ytposter">${ytIcon.replace('width="16" height="16"','width="56" height="56"')}<b>${id?YTN[film]:t('ytMissing')}</b>${id?`<span style="font-size:15px">${t('ytPoster')}</span>`:''}</div>`;shownN=-1;return}
+  const f=FILMS[film],done=TOTAL-left,n=f.count?(left<=0?10:Math.floor(done/6)%10+1):0;if(force||(f.count&&n!==shownN)){$('film').innerHTML=view(f,n,portrait());shownN=n}}
+$('moreFilms').addEventListener('click',()=>{showAll=!showAll;films()});
+$('films').addEventListener('click',e=>{const y=e.target.closest('.ytsw');if(y){const i=+y.dataset.y;ytOn={[i]:true};film=i;showAll=false;films();drawFilm(true);if(!tick){left=TOTAL;$('go').click()}return}const b=e.target.closest('.film');if(!b)return;ytOn={};film=+b.dataset.i;keepFilm();showAll=false;films();renderKids();drawFilm(true);if(tick){stopMusic();startMusic()}else{left=TOTAL;$('go').click()}});
+$('stClose').addEventListener('click',()=>$('reset').click());
+
+/* muziek */
+let ac=null,sched=null,nextT=0,idx=0,gT=0,gStep=0,noiseBuf=null;
+const mf=m=>440*2**((m-69)/12);
+function tone(f,tm,d,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(vol,tm+.03);g.gain.exponentialRampToValueAtTime(.001,tm+d);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+d+.05)}
+let unlocked=false;
+function initAudio(){try{
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(!unlocked){unlocked=true;const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
+    /* iPhone: een stil audio-element zet het geluid op 'afspelen', ook als de stille modus aanstaat */
+    try{const a=new Audio('data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');a.loop=true;a.volume=0.001;a.setAttribute('playsinline','');a.play().catch(()=>{});window._bubuKeep=a}catch(e){}}
+  return true}catch(e){return false}}
+function startMusic(){const tune=FILMS[film].music;if(!tune||sched||useYT()||!initAudio())return;nextT=ac.currentTime+.1;gT=nextT;gStep=Math.round(beatAcc*(tune.sub||2));
+  sched=setInterval(()=>{const tn=FILMS[film].music;if(!tn)return;const bt=60/tn.bpm;while(nextT<ac.currentTime+.3){const [m,b]=tn.n[idx%tn.n.length];note2(tn.inst,m,nextT,b*bt);if(tn.inst==='mallet'&&!tn.chords&&beatAcc%2===0)tone(mf(48+(Math.floor(beatAcc/8)%2?7:0)),nextT,.5,'sine',.14);if(tn.inst==='box'&&!tn.chords&&m&&beatAcc%4===0)tone(mf(m-24),nextT,bt*3.6,'sine',.1);beatAcc+=b;nextT+=b*bt;idx++}
+    if(tn.chords){const sub=tn.sub||2,st=bt/sub;while(gT<ac.currentTime+.3){groove(tn,gStep,gT,st);gT+=st;gStep++}}},100)}
+/* muziekdoos: zachte belklank die uitsterft; xylofoon: korte houten tik */
+let beatAcc=0;
+function note2(inst,m,tm,d){
+  if(!m)return;
+  if(inst==='pop'){tone(mf(m),tm,Math.min(d,.5)+.12,'triangle',.3);tone(mf(m),tm,.09,'square',.05);tone(mf(m+12),tm,.15,'sine',.07);return}
+  if(inst==='box'){tone(mf(m),tm,1.6,'sine',.32);tone(mf(m+12),tm,.6,'sine',.08);tone(mf(m+19),tm,.25,'sine',.03)}
+  else{tone(mf(m),tm,.35,'triangle',.34);tone(mf(m+12),tm,.12,'sine',.1)}
+}
+/* begeleiding: bas, akkoordjes, zachte drum en shaker, voor een vrolijke internationale kindersound */
+function noise(tm,d,vol,freq,q){if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const c=noiseBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q||1;
+  g.gain.setValueAtTime(vol,tm);g.gain.exponentialRampToValueAtTime(.001,tm+d);src.connect(f);f.connect(g);g.connect(ac.destination);src.start(tm);src.stop(tm+d+.02)}
+function kick(tm){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,tm);o.frequency.exponentialRampToValueAtTime(45,tm+.12);g.gain.setValueAtTime(.45,tm);g.gain.exponentialRampToValueAtTime(.001,tm+.18);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+.2)}
+function groove(tn,k,tm,st){const sub=tn.sub,b=Math.floor(k/sub),w=k%sub,root=tn.chords[Math.floor(b/2)%tn.chords.length];
+  if(w===0){if(b%2===0)kick(tm);else noise(tm,.14,.22,1800,.8);tone(mf(root+(b%2?7:0)),tm,st*sub*.8,'triangle',.26)}
+  noise(tm,.04,w===0?.05:.08,7500,1.5);
+  if(w===sub-1){[12,16,19].forEach(iv=>tone(mf(root+iv),tm,st*.9,'triangle',.05))}}
+function stopMusic(){clearInterval(sched);sched=null}
+function chime(final){if(!ac)return;const tm=ac.currentTime;(final?[72,76,79,84,88]:[88,91]).forEach((m,i)=>{tone(mf(m),tm+i*.14,1.2,'sine',.22);tone(mf(m+12),tm+i*.14,.4,'sine',.06)})}
+
+/* timer */
+const TOTAL=120;let left=TOTAL,tick=null,zoneMsg=null,lastZone=-1;
+const TOOTH_SVG=`<svg viewBox="0 0 70 70"><g class="tb"><path d="M14 9 C6 9 4 18 7 28 C9 35 11 40 12 50 C13 60 17 64 20 64 C25 64 25 51 30 47 Q35 44 40 47 C45 51 45 64 50 64 C53 64 57 60 58 50 C59 40 61 35 63 28 C66 18 64 9 56 9 C48 9 45 14 35 14 C25 14 22 9 14 9Z" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M14 9 C6 9 4 18 7 28 C9 35 11 40 12 50 C13 60 17 64 20 64 C25 64 25 51 30 47 Q35 44 40 47 C45 51 45 64 50 64 C53 64 57 60 58 50 C59 40 61 35 63 28 C66 18 64 9 56 9 C48 9 45 14 35 14 C25 14 22 9 14 9Z" fill="#fff" stroke="#07356B" stroke-width="3.5" stroke-linejoin="round"/><path d="M13 17 q3 -4 8 -3" stroke="#7fd0ff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="27" cy="27" r="5" fill="#fff" stroke="#07356B" stroke-width="2"/><circle cx="28.5" cy="28" r="2.6" fill="#07356B"/><circle cx="43" cy="27" r="5" fill="#fff" stroke="#07356B" stroke-width="2"/><circle cx="44.5" cy="28" r="2.6" fill="#07356B"/><path d="M29 36 q6 6 12 0" stroke="#07356B" stroke-width="2.8" fill="#e8374f" stroke-linecap="round"/><circle cx="21" cy="35" r="3" fill="#ff9aa8"/><circle cx="49" cy="35" r="3" fill="#ff9aa8"/></g><g class="sp"><path d="M62 4 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#EBBD05" stroke="#07356B" stroke-width="1.2"/><path d="M5 52 l1.4 3.4 l3.4 1.4 l-3.4 1.4 l-1.4 3.4 l-1.4 -3.4 l-3.4 -1.4 l3.4 -1.4z" fill="#7fd0ff" stroke="#07356B" stroke-width="1"/></g></svg>`;
+function zoneSignal(){try{if(!ac)return;const tm=ac.currentTime+.02;tone(mf(84),tm,.3,'sine',.28);tone(mf(91),tm+.13,.45,'sine',.28);tone(mf(96),tm+.13,.3,'sine',.06)}catch(e){}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function paint(){
+  $('time').textContent=fmt(left);$('fill').style.width=((TOTAL-left)/TOTAL*100)+'%';
+  const z=Math.min(3,Math.floor((TOTAL-left)/30));
+  $('zchip').textContent=tick?t('zones')[z]:'';
+  /* tandje in de hoek waar gepoetst moet worden + belletje bij elke wissel */
+  const zt=$('ztooth');zt.hidden=!tick;if(tick){if(!zt.innerHTML)zt.innerHTML=TOOTH_SVG;zt.className='ztooth z'+z;if(lastZone!==z){if(lastZone>=0)zoneSignal();zt.classList.remove('pop');void zt.offsetWidth;zt.classList.add('pop')}lastZone=z}else if(left===TOTAL)lastZone=-1;
+  $('zone').textContent=tick?t('zones')[z]+t('brushing'):(zoneMsg||t('idle'));
+  $('go').textContent=tick?t('pause'):(left<TOTAL&&left>0?t('resume'):t('start'));
+  drawFilm(false);
+}
+function enterFull(){document.body.classList.add('brushing');try{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
+function exitFull(){document.body.classList.remove('brushing');try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function stop(){clearInterval(tick);tick=null;stopMusic();$('scr').classList.add('paused');if(useYT())drawFilm(true)}
+$('go').addEventListener('click',()=>{
+  if(tick){stop();zoneMsg=t('paused');paint();return}
+  if(left<=0)left=TOTAL;if(left===TOTAL){shuffleCnt();track('brush_start',{film:FILMS[film].nl[0],youtube:useYT()})}
+  zoneMsg=null;$('winm').hidden=true;initAudio();enterFull();if(!useYT())drawFilm(true);
+  tick=setInterval(()=>{left--;if(left<=0){stop();chime(true);exitFull();award()}else if((TOTAL-left)%30===0)chime(false);paint()},1000);
+  startMusic();$('scr').classList.remove('paused');if(useYT())drawFilm(true);paint();
+});
+$('reset').addEventListener('click',()=>{$('winm').hidden=true;stop();exitFull();ytOn={};idx=0;beatAcc=0;gStep=0;left=TOTAL;zoneMsg=null;drawFilm(true);paint()});
+
+$('winOk').addEventListener('click',()=>{$('winm').hidden=true;ytOn={};left=TOTAL;zoneMsg=null;idx=0;beatAcc=0;gStep=0;drawFilm(true);paint();window.scrollTo({top:0,behavior:'smooth'})});
+/* stickerkalender */
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=new Date();today.setHours(0,0,0,0);
+function seedCal(demo){let c={demo:false,d:{}};if(!demo)return c;c={demo:true,d:{}};for(let i=1;i<today.getDate();i++){const k=dk(new Date(today.getFullYear(),today.getMonth(),i));c.d[k]=(i%7!==3?'o':'')+(i%5!==0&&i!==9?'a':'');if(!c.d[k])delete c.d[k]}return c}
+let cal=store.get('bt-cal',null);if(!cal||cal.demo)cal={demo:false,d:{}};
+const save=()=>store.set('bt-cal',cal);
+let vy=today.getFullYear(),vm=today.getMonth();
+function award(){track('brush_done',{film:FILMS[film].nl[0],youtube:useYT()});
+  const k=dk(today),slot=new Date().getHours()<14?'o':'a',cur=cal.d[k]||'',nm=slot==='o'?t('morning'):t('evening');
+  const mo=monOf(today);$('winimg').src='/img/m-'+mo.f+'.png';$('winimg').alt=mo.n;$('winq').textContent=mo[L];$('winm').hidden=false;
+  if(cur.includes(slot)){zoneMsg=t('had',{s:nm});$('wintxt').textContent=t('got',{n:mo.n});$('winsub').textContent=zoneMsg;return}
+  cal.d[k]=cur+slot;save();vy=today.getFullYear();vm=today.getMonth();renderCal();
+  const mk=k.slice(0,7);cal.shared=cal.shared||{};const last=new Date(today.getFullYear(),today.getMonth()+1,0).getDate()===today.getDate();if(last&&slot==='a'&&!cal.shared[mk]){cal.shared[mk]=1;save();setTimeout(()=>openShare('month',today.getFullYear(),today.getMonth()),1800)}
+  zoneMsg=t('done',{s:['nl','en','tr'].includes(L)?(slot==='o'?t('Morning'):t('Evening')):nm});$('wintxt').textContent=t('got',{n:mo.n});$('winsub').textContent=zoneMsg;
+}
+const MONS=[
+ {f:'rood',n:'Bubu',nl:'Bubu is altijd vrolijk. Mag jouw glimlach net zo zijn!',fr:'Bubu est toujours joyeux. Que ton sourire le soit aussi !',en:'Bubu is always happy. May your smile be just the same!',es:'Bubu siempre está contento. ¡Que tu sonrisa también lo esté!',tr:'Bubu hep neşeli. Senin gülüşün de öyle olsun!'},
+ {f:'blauw',n:'Coco',nl:'Poets met Coco en vind een glimlach vol rust.',fr:'Brosse-toi les dents avec Coco et trouve un sourire tout en douceur.',en:'Brush with Coco and find a calm, happy smile.',es:'Cepíllate con Coco y encuentra una sonrisa tranquila.',tr:'Coco ile fırçala, huzurlu bir gülümseme bul.'},
+ {f:'geel',n:'Flappy',nl:'Flappy vliegt, en jij straalt met je witte, schone lach.',fr:'Flappy s’envole, et toi tu brilles avec ton sourire tout propre.',en:'Flappy flies, and you shine with your clean white smile.',es:'Flappy vuela, y tú brillas con tu sonrisa limpia.',tr:'Flappy uçuyor, sen de tertemiz gülüşünle parlıyorsun.'},
+ {f:'groen',n:'Griny',nl:'Lach maar breed, Griny zorgt voor je tandjes!',fr:'Souris grand, Griny prend soin de tes dents !',en:'Smile big, Griny takes care of your teeth!',es:'¡Sonríe bien grande, Griny cuida tus dientes!',tr:'Kocaman gülümse, Griny dişlerine iyi bakıyor!'},
+ {f:'oranje',n:'Lupy',nl:'Spring en stuiter, laat je tandjes stralen met Lupy!',fr:'Saute et rebondis, fais briller tes dents avec Lupy !',en:'Jump and bounce, make your teeth shine with Lupy!',es:'¡Salta y rebota, haz brillar tus dientes con Lupy!',tr:'Zıpla, hopla, Lupy ile dişlerin parlasın!'},
+ {f:'roze',n:'Pinky',nl:'Met Pinky heb je altijd een bruisende glimlach.',fr:'Avec Pinky, ton sourire pétille toujours.',en:'With Pinky, your smile always sparkles.',es:'Con Pinky, tu sonrisa siempre brilla.',tr:'Pinky ile gülüşün hep pırıl pırıl.'}];
+const monOf=d=>MONS[Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%6];
+const monFor=d=>monOf(d).f;
+const st=on=>`<svg class="${on?'on':'off'}"><use href="#star"/></svg>`;
+const MCOL={rood:'#d6283b',blauw:'#1E5FAB',geel:'#c98f00',groen:'#3f9a3c',oranje:'#e06a10',roze:'#c42f86'};
+function renderCal(){
+  {const k=kidById(ACTIVE);$('mname').style.background=k?MCOL[k.m]:'#1E5FAB';$('calTitleH').innerHTML=k&&k.n?`<span class="kidname" style="color:${MCOL[k.m]}">${esc(k.n)}</span>`:t('calTitle')}
+  const first=new Date(vy,vm,1),days=new Date(vy,vm+1,0).getDate(),pad=(first.getDay()+6)%7;
+  requestAnimationFrame(fitFirst);
+  $('mname').textContent=first.toLocaleDateString(t('locale'),{month:'long',year:'numeric'});
+  let h=t('days').map(d=>`<div class="dn">${d}</div>`).join('')+'<div class="day pad"></div>'.repeat(pad);
+  let tot=0,full=0,run=0,best=0;
+  for(let i=1;i<=days;i++){const d=new Date(vy,vm,i),v=cal.d[dk(d)]||'',o=v.includes('o'),a=v.includes('a'),fut=d>today;tot+=o+a;if(o&&a)full++;if(o||a){run++;best=Math.max(best,run)}else if(d<today)run=0;
+    h+=`<div style="--r:${((i*37)%5-2)*1.3}deg" class="day${o&&a?' full':''}${+d===+today?' today':''}${fut?' fut':''}" aria-label="${i}: ${o+a}/2"><span>${i}</span>${o||a?`<img class="mon${o&&a?'':' half'}" src="/img/m-${monFor(d)}.png" alt="${monOf(d).n}">`:''}</div>`}
+  $('cal').innerHTML=h;
+  const isNow=vy===today.getFullYear()&&vm===today.getMonth(),max=isNow?today.getDate()*2:days*2;
+  $('stats').innerHTML=`<div class="stat"><b>${tot}</b><span>${t('of')} ${max}</span></div><div class="stat"><b>${full}</b><span>${t('fullDays')}</span></div><div class="stat"><b>${best}</b><span>${t('streak')}</span></div>`;
+  $('next').disabled=isNow;
+  {const mn=(y,m)=>new Date(y,m,1).toLocaleDateString(t('locale'),{month:'short'}).replace('.','');
+   $('prev').innerHTML='&lsaquo; '+mn(vy,vm-1);$('next').innerHTML=mn(vy,vm+1)+' &rsaquo;'}
+  $('demo').innerHTML='';
+}
+$('prev').addEventListener('click',()=>{vm--;if(vm<0){vm=11;vy--}renderCal()});
+$('next').addEventListener('click',()=>{vm++;if(vm>11){vm=0;vy++}renderCal()});
+/* vegen over de kalender: naar vorige of volgende maand */
+{let sx=null,sy=0;const c=$('cal');c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ c.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx>0)$('prev').click();else if(!$('next').disabled)$('next').click()}})}
+
+/* tandpasta per leeftijd */
+const AGES=[
+ {nl:['Eerste tandjes – 2 jaar','Fluoridevrij met HAP + xylitol','Zachte aardbeismaak in pompflacon. Geschikt zolang je kindje nog niet goed kan uitspuwen.'],fr:['Premières dents – 2 ans','Sans fluor, HAP + xylitol','Goût fraise doux en flacon pompe. Adapté tant que votre enfant ne sait pas bien cracher.'],en:['First teeth – 2 yrs','Fluoride-free with HAP + xylitol','Mild strawberry taste in a pump bottle. Suitable as long as your child can’t spit well yet.'],es:['Primeros dientes – 2 años','Sin flúor con HAP + xilitol','Suave sabor a fresa en dosificador. Adecuada mientras tu hijo no sepa escupir bien.'],tr:['İlk dişler – 2 yaş','HAP + ksilitollü, florürsüz','Pompalı şişede hafif çilek tadı. Çocuğun henüz iyi tükürememesi durumunda uygundur.'],p:'free'},
+ {nl:['2 – 6 jaar','Kids 2+ · 1000 ppm fluoride','Of de fluoridevrije HAP + xylitol als je bewust zonder fluoride poetst.'],fr:['2 – 6 ans','Kids 2+ · 1000 ppm de fluor','Ou le dentifrice sans fluor HAP + xylitol si vous préférez brosser sans fluor.'],en:['2 – 6 yrs','Kids 2+ · 1000 ppm fluoride','Or the fluoride-free HAP + xylitol if you prefer to brush without fluoride.'],es:['2 – 6 años','Kids 2+ · 1000 ppm de flúor','O la pasta sin flúor HAP + xilitol si prefieres cepillar sin flúor.'],tr:['2 – 6 yaş','Kids 2+ · 1000 ppm florür','Ya da florürsüz fırçalamayı tercih ediyorsan HAP + ksilitollü florürsüz macun.'],p:'kids'},
+ {nl:['6 jaar en ouder','Junior 6+ · 1450 ppm fluoride','Met xylitol en calendula, aardbeismaak. Voor kinderen die zelf poetsen en goed uitspuwen.'],fr:['6 ans et plus','Junior 6+ · 1450 ppm de fluor','Au xylitol et au calendula, goût fraise. Pour les enfants qui brossent seuls et crachent bien.'],en:['6 yrs and older','Junior 6+ · 1450 ppm fluoride','With xylitol and calendula, strawberry taste. For children who brush themselves and spit well.'],es:['6 años o más','Junior 6+ · 1450 ppm de flúor','Con xilitol y caléndula, sabor a fresa. Para niños que se cepillan solos y escupen bien.'],tr:['6 yaş ve üzeri','Junior 6+ · 1450 ppm florür','Ksilitol ve kalendulalı, çilek tadında. Kendi fırçalayan ve iyi tüküren çocuklar için.'],p:'junior'}];
+let age=store.get('bt-age',1);
+function ages(){
+  $('ages').innerHTML=AGES.map((a,i)=>`<button class="chip" aria-pressed="${i===age}" data-i="${i}">${a[L][0]}</button>`).join('');
+  const a=AGES[age][L];$('paste').innerHTML=`<h3>${a[1]}</h3><p>${a[2]}</p>${AGES[age].p==='kids'?`<a class="shop" data-p="kids" href="${SHOP.kids}">${t('p2l')}</a><br><a class="shop" data-p="free" href="${SHOP.free}">${t('p1l')}</a>`:AGES[age].p==='free'?`<a class="shop" data-p="free" href="${SHOP.free}">${t('p1l')}</a>`:`<a class="shop" data-p="${AGES[age].p}" href="${SHOP.oral}">${t('seeOral')}</a>`}`;
+}
+$('toTeeth').addEventListener('click',()=>{show('tandjes');window.scrollTo(0,0)});
+
+/* ===== tandjeskaart ===== */
+/* type 0 centraal,1 lateraal,2 hoektand,3 eerste kies,4 tweede kies; ADA-leeftijden in maanden; volgorde = paar 1..10 */
+/* indicatief; kader volgens Kind en Gezin: eerste tandje rond 6 mnd, melkgebit compleet rond 2,5 jaar */
+const ERUPT={U:[[8,12,2],[9,13,3],[16,22,7],[13,19,5],[24,30,10]],L:[[6,9,1],[10,16,4],[17,23,8],[14,18,6],[24,30,9]]};
+const W=[26,24,26,32,34];
+/* van links naar rechts op het scherm = van rechts naar links bij het kind */
+const UP=[[55,4],[54,3],[53,2],[52,1],[51,0],[61,0],[62,1],[63,2],[64,3],[65,4]];
+const LO=[[85,4],[84,3],[83,2],[82,1],[81,0],[71,0],[72,1],[73,2],[74,3],[75,4]];
+const TEETH={};
+[[UP,'U'],[LO,'L']].forEach(([arr,j])=>arr.forEach(([id,ty])=>{TEETH[id]={id,ty,j,right:(id>50&&id<60)||(id>80)}}));
+let teeth=store.get('bt-teeth',{}),spit=store.get('bt-spit',null),selT=null,lastPhase=null;
+const fmtD=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(t('locale'),{day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function tname(x){const tt=TEETH[x];return `${t('tnames')[tt.ty]} ${tt.j==='U'?t('jawU'):t('jawL')}, ${tt.right?t('sideR'):t('sideL')}`}
+function placeArch(arr,cx,cy,rx,ry,a0,a1){
+  const tot=arr.reduce((s,[,ty])=>s+W[ty]+4,0);let acc=0;
+  return arr.map(([id,ty])=>{const w=W[ty];const mid=(acc+(w+4)/2)/tot;acc+=w+4;const ang=(a0+(a1-a0)*mid)*Math.PI/180;
+    return {id,ty,w,x:cx+rx*Math.cos(ang),y:cy+ry*Math.sin(ang),rot:ang*180/Math.PI+90}});
+}
+function renderJaw(){
+  const up=placeArch(UP,200,170,150,150,198,342),lo=placeArch(LO,200,220,150,150,18,162);
+  const gum=(cx,cy,a0,a1)=>{const p=[];for(let a=a0;a<=a1;a+=4){const r=a*Math.PI/180;p.push((cx+150*Math.cos(r)).toFixed(1)+' '+(cy+150*Math.sin(r)).toFixed(1))}return 'M'+p.join(' L')};
+  const tooth=o=>{const on=!!teeth[o.id],h=o.ty>=3?o.w*.95:o.w*1.25,sel=selT===o.id;
+    return `<g class="tooth${sel?' sel':''}" data-t="${o.id}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${tname(o.id)}: ${on?t('through'):t('notYet')}" transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.rot.toFixed(1)})">
+     <rect class="t ring" x="${-o.w/2}" y="${-h/2}" width="${o.w}" height="${h}" rx="${o.ty>=3?9:11}" fill="${on?'#ffffff':'rgba(255,255,255,.55)'}" stroke="${on?'#07356B':'rgba(7,53,107,.45)'}" stroke-width="2" ${on?'':'stroke-dasharray="4 4"'}/>
+     ${on?`<rect x="${-o.w/2+5}" y="${-h/2+5}" width="5" height="${h*.35}" rx="2.5" fill="#c9ecff"/>`:''}
+     <rect x="${-o.w/2-6}" y="${-h/2-6}" width="${o.w+12}" height="${h+12}" fill="transparent"/></g>`};
+  $('jaw').innerHTML=`<svg viewBox="0 -14 400 428" aria-label="${t('viewHint')}">
+   <path d="${gum(200,170,194,346)}" fill="none" stroke="#F6DED6" stroke-width="54" stroke-linecap="round"/>
+   <path d="${gum(200,220,14,166)}" fill="none" stroke="#F6DED6" stroke-width="54" stroke-linecap="round"/>
+   <text x="200" y="120" text-anchor="middle" ${F} font-weight="600" font-size="18" fill="#07356B" opacity=".8">${t('upper')}</text>
+   <text x="200" y="282" text-anchor="middle" ${F} font-weight="600" font-size="18" fill="#07356B" opacity=".8">${t('lower')}</text>
+   ${up.map(tooth).join('')}${lo.map(tooth).join('')}</svg>`;
+  const n=Object.keys(teeth).length;
+  $('tcount').innerHTML=`${n} <small>${t('of20')}</small>`;
+}
+function renderDetail(){
+  if(!selT){$('detail').innerHTML=`<p style="margin:0">${t('tapHint')}</p>`;return}
+  const tt=TEETH[selT],[a,b,ord]=ERUPT[tt.j][tt.ty],on=teeth[selT];
+  $('detail').innerHTML=`<h3>${cap(tname(selT))}</h3>
+   <div class="meta"><span>${t('ageRange',{a,b})}</span><span>${t('orderTxt',{n:ord})}</span></div>
+   <label class="field"><span>${t('dateLbl')}</span><input type="date" id="tdate" max="${dk(today)}" value="${on||dk(today)}"></label>
+   <div class="ctl">${on?`<button class="btn small" id="tsave">${t('saveDate')}</button><button class="btn line" id="tun">${t('unmarkBtn')}</button>`:`<button class="btn solid" id="tmark">${t('markBtn')}</button>`}</div>`;
+  const d=()=>$('tdate').value||dk(today);
+  if(on){$('tsave').onclick=()=>{teeth[selT]=d();saveT()};$('tun').onclick=()=>{delete teeth[selT];saveT()}}
+  else $('tmark').onclick=()=>{teeth[selT]=d();saveT();track('tooth_checked',{tooth:selT});if(Object.keys(teeth).length===20&&!store.get('bt-t20',0)){store.set('bt-t20',1);setTimeout(()=>openShare('teeth'),900)}};
+}
+function saveT(){store.set('bt-teeth',teeth);renderTeeth()}
+function renderTeeth(){renderJaw();renderDetail();renderAdvice()}
+$('jaw').addEventListener('click',e=>{const g=e.target.closest('.tooth');if(!g)return;selT=+g.dataset.t;renderTeeth()});
+$('jaw').addEventListener('keydown',e=>{const g=e.target.closest('.tooth');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selT=+g.dataset.t;renderTeeth();const n=$('jaw').querySelector(`[data-t="${selT}"]`);n&&n.focus()}});
+function renderSpit(){$('spit').innerHTML=[['yes',true],['no',false]].map(([k,v])=>`<button class="chip" data-v="${v}" aria-pressed="${spit===v}">${t(k)}</button>`).join('')}
+$('spit').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;spit=b.dataset.v==='true';store.set('bt-spit',spit);renderSpit();renderAdvice()});
+function renderAdvice(){
+  const n=Object.keys(teeth).length;let ph,link='';
+  if(n>=20){ph='p3';link=spit?`<a class="shop" data-p="kids" href="${SHOP.kids}">${t('p2l')}</a><br><a class="shop" data-p="free" href="${SHOP.free}">${t('p1l')}</a>`:`<a class="shop" data-p="free" href="${SHOP.free}">${t('p1l')}</a>`}
+  else if(n>=1&&spit){ph='p2';link=`<a class="shop" data-p="kids" href="${SHOP.kids}">${t('p2l')}</a><br><a class="shop" data-p="free" href="${SHOP.free}">${t('p1l')}</a>`}
+  else if(n>=1){ph='p1';link=`<a class="shop" data-p="free" href="${SHOP.free}">${t('p1l')}</a>`}
+  else ph='p0';
+  const num={p0:1,p1:2,p2:3,p3:4}[ph];
+  $('advice').innerHTML=`<span class="ph">${t('phase')} ${num}/4</span><h3>${t(ph+'t')}</h3><p>${t(ph)}</p>${link}`;
+  if(ph!==lastPhase&&!$('v-tandjes').hidden){lastPhase=ph;track('advice_viewed',{phase:ph})}
+}
+/* mail */
+$('mailform').addEventListener('submit',e=>{
+  e.preventDefault();const em=$('email').value.trim(),news=$('nl').checked;$('merr').textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('merr').textContent=t('badMail');return}
+  const ids=Object.keys(teeth).sort((a,b)=>teeth[a]<teeth[b]?-1:1);
+  if(!ids.length){$('merr').textContent=t('noTeeth');return}
+  const payload={email:em,attributes:{LANG:L},tags:['lang:'+L,'tandjeskaart'],newsletter_optin:news,teeth_count:ids.length};
+  $('mailprev').innerHTML=`<div class="mailprev"><b>${t('prevHead')}</b><div style="margin-top:6px"><b>${t('subj')}</b> · ${ids.length} ${t('of20')}</div>
+   <ol>${ids.map(x=>`<li>${fmtD(teeth[x])}: ${tname(+x)}</li>`).join('')}</ol>
+   <p class="fine">${t('protoSend')}</p><pre>${JSON.stringify(payload,null,1).replace(/</g,'&lt;')}</pre></div>`;
+  track('mail_sent',{count:ids.length});if(news)track('newsletter_optin',{});
+});
+
+/* seizoen */
+const m=today.getMonth();
+const SEASONS=[
+ {ms:[11,0,1],uv:1,nl:['Winter','Koude en droge lucht','Wind en verwarming drogen de babyhuid uit. Bescherm wangen en handjes vóór je naar buiten gaat.'],fr:['Hiver','Air froid et sec','Le vent et le chauffage dessèchent la peau de bébé. Protégez joues et mains avant de sortir.'],en:['Winter','Cold and dry air','Wind and heating dry out baby skin. Protect cheeks and hands before going outside.'],es:['Invierno','Aire frío y seco','El viento y la calefacción resecan la piel del bebé. Protege mejillas y manitas antes de salir.'],tr:['Kış','Soğuk ve kuru hava','Rüzgâr ve kalorifer bebek cildini kurutur. Dışarı çıkmadan önce yanakları ve elleri koru.']},
+ {ms:[2,3,4],uv:4,nl:['Lente','De zon wordt sterker','Vanaf april loopt de UV-index op, ook op frisse dagen. Tijd om de zonnecrème weer klaar te zetten.'],fr:['Printemps','Le soleil se renforce','Dès avril, l’indice UV monte, même les jours frais. Il est temps de ressortir la crème solaire.'],en:['Spring','The sun gets stronger','The UV index rises in spring, even on cool days. Time to get the sunscreen out again.'],es:['Primavera','El sol se hace más fuerte','En primavera sube el índice UV, incluso en días frescos. Es hora de volver a sacar la crema solar.'],tr:['İlkbahar','Güneş güçleniyor','İlkbaharda serin günlerde bile UV indeksi yükselir. Güneş kremini yeniden hazırlama zamanı.']},
+ {ms:[5,6,7],uv:7,nl:['Zomer','Hoge UV-index','Tussen 11 en 15 uur liefst in de schaduw. Kleding, hoedje en minerale zonnecrème met zinkoxide.'],fr:['Été','Indice UV élevé','Entre 11 h et 15 h, restez de préférence à l’ombre. Vêtements, chapeau et crème solaire minérale à l’oxyde de zinc.'],en:['Summer','High UV index','Between 11am and 3pm, preferably stay in the shade. Clothing, a hat and mineral sunscreen with zinc oxide.'],es:['Verano','Índice UV alto','Entre las 11 y las 15 h, mejor a la sombra. Ropa, gorro y crema solar mineral con óxido de zinc.'],tr:['Yaz','Yüksek UV indeksi','Saat 11 ile 15 arası tercihen gölgede kalın. Kıyafet, şapka ve çinko oksitli mineral güneş kremi.']},
+ {ms:[8,9,10],uv:2,nl:['Herfst','Wisselvallig weer','Regen, wind en de eerste koude ochtenden. Een beschermende verzorging na het bad houdt de huid soepel.'],fr:['Automne','Temps variable','Pluie, vent et premiers matins froids. Un soin protecteur après le bain garde la peau souple.'],en:['Autumn','Changeable weather','Rain, wind and the first cold mornings. A protective care after the bath keeps skin supple.'],es:['Otoño','Tiempo variable','Lluvia, viento y las primeras mañanas frías. Un cuidado protector después del baño mantiene la piel suave.'],tr:['Sonbahar','Değişken hava','Yağmur, rüzgâr ve ilk soğuk sabahlar. Banyodan sonra koruyucu bakım cildi yumuşak tutar.']}];
+const S=SEASONS.find(s=>s.ms.includes(m)),SI=SEASONS.indexOf(S);
+const WX=[
+ {nl:['Zonnig','Zon vandaag',['Minerale zonnecrème 30 minuten voor je buiten gaat, opnieuw na spelen in water of zand.','Baby’s jonger dan 1 jaar zo veel mogelijk uit de directe zon.','Hoedje met nekflap en een luchtige, bedekkende outfit.']],
+  fr:['Ensoleillé','Soleil aujourd’hui',['Crème solaire minérale 30 minutes avant de sortir, à renouveler après l’eau ou le sable.','Les bébés de moins d’un an, autant que possible hors du soleil direct.','Chapeau avec protège-nuque et tenue légère et couvrante.']],en:['Sunny','Sun today',['Mineral sunscreen 30 minutes before going out, again after playing in water or sand.','Keep babies under 1 out of direct sun as much as possible.','A hat with neck flap and a light, covering outfit.']],es:['Soleado','Sol hoy',['Crema solar mineral 30 minutos antes de salir, y de nuevo después de jugar en el agua o la arena.','Los bebés menores de 1 año, lo más posible fuera del sol directo.','Gorro con cubrenuca y ropa ligera que cubra.']],tr:['Güneşli','Bugün güneşli',['Dışarı çıkmadan 30 dakika önce mineral güneş kremi, suda ya da kumda oynadıktan sonra yeniden.','1 yaşından küçük bebekleri mümkün olduğunca doğrudan güneşten uzak tut.','Ense korumalı şapka ve hafif, örten kıyafetler.']]},
+ {nl:['Koud en wind','Koude en wind',['Een beschermende verzorging op wangen en handjes, een kwartier voor je vertrekt.','Na de wandeling de huid zacht reinigen en opnieuw verzorgen.','Ook in de winter kan de zon fel zijn op sneeuw of aan zee.']],
+  fr:['Froid et vent','Froid et vent',['Un soin protecteur sur les joues et les mains, un quart d’heure avant de partir.','Après la promenade, nettoyez doucement la peau et appliquez à nouveau un soin.','Même en hiver, le soleil peut être fort sur la neige ou à la mer.']],en:['Cold and wind','Cold and wind',['A protective care on cheeks and hands, a quarter of an hour before you leave.','After the walk, gently clean the skin and apply care again.','Even in winter the sun can be strong on snow or by the sea.']],es:['Frío y viento','Frío y viento',['Un cuidado protector en mejillas y manos, un cuarto de hora antes de salir.','Después del paseo, limpia suavemente la piel y vuelve a aplicar el cuidado.','Incluso en invierno el sol puede ser fuerte en la nieve o junto al mar.']],tr:['Soğuk ve rüzgâr','Soğuk ve rüzgâr',['Çıkmadan on beş dakika önce yanaklara ve ellere koruyucu bakım.','Yürüyüşten sonra cildi nazikçe temizle ve yeniden bakım uygula.','Kışın bile karda ya da deniz kenarında güneş güçlü olabilir.']]},
+ {nl:['Regen, binnen','Een dag binnen',['Verwarming droogt de lucht: lucht de kamer even en houd het niet te warm.','Badje kort en lauw, daarna meteen verzorgen.','Ideaal moment voor een extra poetsbeurt met Coco.']],
+  fr:['Pluie, intérieur','Une journée à l’intérieur',['Le chauffage assèche l’air : aérez la pièce et évitez qu’il fasse trop chaud.','Bain court et tiède, puis soin tout de suite.','Le moment idéal pour un brossage de plus avec Coco.']],en:['Rain, indoors','A day indoors',['Heating dries the air: air the room and don’t keep it too warm.','A short, lukewarm bath, then apply care straight away.','The perfect moment for an extra brush with Coco.']],es:['Lluvia, en casa','Un día en casa',['La calefacción reseca el aire: ventila la habitación y no la tengas muy caliente.','Baño corto y templado, y enseguida el cuidado.','El momento ideal para un cepillado extra con Coco.']],tr:['Yağmur, içeride','İçeride bir gün',['Kalorifer havayı kurutur: odayı havalandır ve çok sıcak tutma.','Kısa ve ılık bir banyo, ardından hemen bakım.','Coco ile ekstra bir fırçalama için ideal an.']]},
+ {nl:['Zee en strand','Aan zee',['Zand en zout weerkaatsen zon: smeer ook bij bewolking.','Na zwemmen opnieuw smeren, ook bij waterbestendige crème.','Spoel zout en zand af en verzorg de huid ’s avonds.']],
+  fr:['Mer et plage','À la mer',['Le sable et le sel réfléchissent le soleil : appliquez de la crème même par temps couvert.','Après la baignade, réappliquez, même avec une crème résistante à l’eau.','Rincez le sel et le sable et prenez soin de la peau le soir.']],en:['Sea and beach','At the seaside',['Sand and salt reflect the sun: apply sunscreen even when it’s cloudy.','Reapply after swimming, even with water-resistant cream.','Rinse off salt and sand and care for the skin in the evening.']],es:['Mar y playa','En la playa',['La arena y la sal reflejan el sol: ponte crema también con nubes.','Después del baño, vuelve a aplicar, aunque la crema sea resistente al agua.','Aclara la sal y la arena y cuida la piel por la noche.']],tr:['Deniz ve plaj','Deniz kenarında',['Kum ve tuz güneşi yansıtır: bulutlu havada da krem sür.','Suya girdikten sonra, suya dayanıklı krem olsa bile yeniden sür.','Tuzu ve kumu durula, akşam cildine bakım yap.']]}];
+let wx=store.get('bt-wx',SI===2?0:1);
+const OLs='#1b2a4a';
+const sunG=(x,y,r,uv)=>`<g class="a" style="animation:spin 30s linear infinite">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=r+8,r2=r+14+uv*1.5;return `<line x1="${x+r1*Math.cos(a)}" y1="${y+r1*Math.sin(a)}" x2="${x+r2*Math.cos(a)}" y2="${y+r2*Math.sin(a)}" stroke="#ffd400" stroke-width="7" stroke-linecap="round"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#f7e300" stroke="${OLs}" stroke-width="4"/><path d="M${x-r*.6} ${y-r*.35} a${r*.7} ${r*.7} 0 0 1 ${r*.7} -${r*.4}" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="${x-r*.35}" cy="${y-2}" r="3.5" fill="${OLs}"/><circle cx="${x+r*.35}" cy="${y-2}" r="3.5" fill="${OLs}"/><path d="M${x-r*.35} ${y+r*.3} q${r*.35} ${r*.3} ${r*.7} 0" stroke="${OLs}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+const cloud=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 18 a20 20 0 0 1 4 -38 a28 28 0 0 1 52 -6 a22 22 0 0 1 26 30 a14 14 0 0 1 -6 14z" fill="${c||'#fff'}" stroke="${OLs}" stroke-width="${4/s}" stroke-linejoin="round"/></g>`;
+const SCENES=[
+ ()=>`<rect width="300" height="200" fill="url(#gs)"/><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#fff2c4"/></linearGradient></defs>${sunG(62,52,28,UVv())}<g style="animation:drift 9s ease-in-out infinite">${cloud(235,45,.7)}</g><path d="M0 178 q75 -18 150 0 t150 0 v22 h-300z" fill="#9be08a" stroke="${OLs}" stroke-width="3"/>`,
+ ()=>`<rect width="300" height="200" fill="#d6e2f0"/><g style="animation:drift 7s ease-in-out infinite">${cloud(70,48,.9)}${cloud(225,38,.75)}</g>${[60,95,130].map((y,i)=>`<g style="animation:blow ${4+i}s linear ${i*1.3}s infinite"><path d="M0 ${y} q30 -10 60 0 q14 5 22 -4" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M0 ${y} q30 -10 60 0 q14 5 22 -4" stroke="${OLs}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".35"/></g>`).join('')}<g class="a" style="animation:drift 3s ease-in-out infinite">${[[40,150],[255,140]].map(([x,y])=>`<path d="M${x} ${y} l14 -40 l14 40z" fill="#5cbf6a" stroke="${OLs}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</g><path d="M0 182 h300 v18 h-300z" fill="#eef4fb" stroke="${OLs}" stroke-width="3"/>`,
+ ()=>`<rect width="300" height="200" fill="#a9b8c9"/>${Array.from({length:14},(_,i)=>`<g style="animation:fall ${1.2+(i%4)*.25}s linear ${(i*.23)%1.4}s infinite"><path d="M${12+i*21} 40 q-6 10 0 14 q6 -4 0 -14z" fill="#4fb3ff" stroke="${OLs}" stroke-width="2"/></g>`).join('')}<g style="animation:drift 8s ease-in-out infinite">${cloud(80,40,.95,'#e9eef4')}${cloud(220,34,.85,'#e9eef4')}</g><path d="M0 184 h300 v16 h-300z" fill="#7d8ea3"/><ellipse cx="70" cy="186" rx="34" ry="6" fill="#4fb3ff" stroke="${OLs}" stroke-width="2.5"/>`,
+ ()=>`<rect width="300" height="200" fill="url(#gz)"/><defs><linearGradient id="gz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs>${sunG(245,48,24,UVv())}<g style="animation:wave 4s ease-in-out infinite"><path d="M-30 150 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 v60 h-360z" fill="#2f8fe0" stroke="${OLs}" stroke-width="3"/></g><path d="M0 176 q150 -16 300 0 v24 h-300z" fill="#ffd98a" stroke="${OLs}" stroke-width="3"/><g transform="translate(40 150)"><path d="M0 26 l14 -40 l14 40" fill="none" stroke="${OLs}" stroke-width="3"/><path d="M-14 -14 q28 -26 56 0z" fill="#ff8a1f" stroke="${OLs}" stroke-width="3" stroke-linejoin="round"/></g>`];
+const HOME_ICON=`<svg viewBox="0 0 48 48"><path d="M8 24 L24 10 L40 24" fill="none" stroke="#1b2a4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22 V40 H36 V22" fill="#F9F4D1" stroke="#1b2a4a" stroke-width="2.5" stroke-linejoin="round"/><rect x="20" y="28" width="8" height="12" rx="1.5" fill="#f39c3a" stroke="#1b2a4a" stroke-width="2"/><circle cx="36" cy="11" r="5" fill="#f7e300" stroke="#1b2a4a" stroke-width="2"/></svg>`;
+const ICONS=[
+ `<svg viewBox="0 0 48 48"><g stroke="#ffd400" stroke-width="4" stroke-linecap="round">${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="${24+14*Math.cos(a)}" y1="${24+14*Math.sin(a)}" x2="${24+21*Math.cos(a)}" y2="${24+21*Math.sin(a)}"/>`}).join('')}</g><circle cx="24" cy="24" r="10" fill="#f7e300" stroke="#1b2a4a" stroke-width="2.5"/></svg>`,
+ `<svg viewBox="0 0 48 48"><path d="M10 26 a7 7 0 0 1 2 -13 a10 10 0 0 1 19 -2 a8 8 0 0 1 9 11 a5 5 0 0 1 -2 4z" fill="#fff" stroke="#1b2a4a" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 34 q14 -5 26 0 q6 3 10 -2 M10 42 q10 -4 20 0" stroke="#7fb8e8" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+ `<svg viewBox="0 0 48 48"><path d="M10 24 a7 7 0 0 1 2 -13 a10 10 0 0 1 19 -2 a8 8 0 0 1 9 11 a5 5 0 0 1 -2 4z" fill="#e9eef4" stroke="#1b2a4a" stroke-width="2.5" stroke-linejoin="round"/>${[14,24,34].map(x=>`<path d="M${x} 31 q-3 6 0 8 q3 -2 0 -8z" fill="#4fb3ff" stroke="#1b2a4a" stroke-width="1.5"/>`).join('')}</svg>`,
+ `<svg viewBox="0 0 48 48"><circle cx="34" cy="14" r="7" fill="#f7e300" stroke="#1b2a4a" stroke-width="2.5"/><path d="M2 30 q6 -6 12 0 t12 0 t12 0 t12 0 v16 h-48z" fill="#2f8fe0" stroke="#1b2a4a" stroke-width="2.5"/></svg>`];
+/* live weer via Open-Meteo: locatie of gemeente blijft op het toestel, positie afgerond */
+let LOC=raw.get('bt-loc',null),WXD=raw.get('bt-wxd',null),wxManual=false,wxFail=false;
+const UVv=()=>WXD?Math.max(0,Math.min(10,WXD.uv)):S.uv;
+function sceneFor(d){const c=d.code;if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)return 2;if((c>=71&&c<=77)||d.temp<10||d.wind>=30)return 1;if(c<=2)return 0;return d.temp>=15?0:1}
+async function fetchWx(force){
+  if(!LOC)return;
+  if(!force&&WXD&&Date.now()-WXD.t<30*60e3&&WXD.lat===LOC.lat&&WXD.lon===LOC.lon){applyLive();return}
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=uv_index_max&timezone=auto&forecast_days=1`);
+    if(!r.ok)throw 0;const j=await r.json();
+    WXD={t:Date.now(),lat:LOC.lat,lon:LOC.lon,temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:Math.round(j.current.wind_speed_10m),uv:Math.round(j.daily.uv_index_max[0]||0)};
+    raw.set('bt-wxd',WXD);wxFail=false;applyLive();
+  }catch(e){wxFail=true;renderLive()}
+}
+function applyLive(){if(!wxManual&&WXD)wx=sceneFor(WXD);renderSeason()}
+function renderLive(){
+  let h;
+  if(LOC&&WXD&&!wxFail)h=`<div class="wxin">${t('wxIn')}<b>${esc(LOC.name)}</b></div><div class="wxfacts"><span>${WXD.temp}°</span><span>${t('wxWind',{w:WXD.wind})}</span><span>${t('wxUv',{u:WXD.uv})}</span></div><button class="btn small" id="wxOther">${t('wxOther')}</button>`;
+  else if(LOC&&wxFail)h=`<div class="wxin">${t('wxFail')}</div><button class="btn small" id="wxOther">${t('wxOther')}</button>`;
+  else h='';
+  $('wxlive').innerHTML=h;$('wxlive').hidden=!h;if($('wxOther'))$('wxOther').onclick=()=>{$('loccard').hidden=false;$('locErr').textContent='';$('locRes').innerHTML='';$('loccard').scrollIntoView({behavior:'smooth',block:'center'})};
+}
+function setLoc(lat,lon,name){LOC={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100,name};raw.set('bt-loc',LOC);$('loccard').hidden=true;wxManual=false;fetchWx(true)}
+$('locGeo').addEventListener('click',()=>{if(!navigator.geolocation){$('locErr').textContent=t('locDenied');return}
+  navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude,t('locHere')),()=>{$('locErr').textContent=t('locDenied')},{maximumAge:36e5,timeout:10000})});
+$('locForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('locQ').value.trim();if(q.length<2)return;$('locErr').textContent='';
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${L}&format=json`);const j=await r.json();const res=(j.results||[]);
+    if(!res.length){$('locRes').innerHTML='';$('locErr').textContent=t('locNone');return}
+    $('locRes').innerHTML=res.map((o,i)=>`<button data-k="${i}">${o.name}${o.admin1?', '+o.admin1:''}${o.country_code?' ('+o.country_code+')':''}</button>`).join('');
+    $('locRes').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const o=res[+b.dataset.k];setLoc(o.latitude,o.longitude,o.name)};
+  }catch(err){$('locErr').textContent=t('wxFail')}});
+function renderSeason(){
+  const s=S[L],u=UVv();$('season').textContent=s[0];
+  $('sky').innerHTML=`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENES[wx]()}</svg>`;
+  $('uvbar').innerHTML=Array.from({length:10},(_,i)=>`<span class="${i<u?'on':''}"></span>`).join('');
+  $('uvtxt').textContent=WXD&&LOC&&!wxFail?t('uvToday',{c:s[1],u}):t('uvTxt',{c:s[1],u:S.uv});
+  $('seasoncard').innerHTML=`<h3>${t('atBabyton',{s:s[0]})}</h3><p>${s[2]}</p><a class="shop" data-p="season" href="${ED!=='be'?'https://babyton.world':(S.ms.includes(11)||S.ms.includes(8))?'https://www.babyton.be/collections/winter':'https://www.babyton.be/collections/zomer'}">${t('seeSeason')}</a>`;
+  const live=!!(LOC&&WXD&&!wxFail&&!wxManual);
+  $('wx').innerHTML=`<button aria-pressed="${live}" data-i="home">${HOME_ICON}<span>${t('wxHome')}</span></button>`+WX.map((w,i)=>`<button aria-pressed="${!live&&i===wx}" data-i="${i}">${ICONS[i]}<span>${w[L][0]}</span></button>`).join('');
+  $('tiptitle').textContent=WX[wx][L][1];
+  $('tips').innerHTML=WX[wx][L][2].map((x,i)=>`<div class="tip"><i>${i+1}</i><div>${x}</div></div>`).join('');
+  renderLive();
+}
+$('wx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='home'){if(LOC){wxManual=false;fetchWx(false);applyLive()}else{$('loccard').hidden=false;$('locErr').textContent='';$('locRes').innerHTML='';$('loccard').scrollIntoView({behavior:'smooth',block:'center'})}return}wx=+b.dataset.i;wxManual=true;store.set('bt-wx',wx);renderSeason()});
+if(LOC&&WXD&&!wxManual)wx=sceneFor(WXD);
+fetchWx(false);
+
+/* maandkaart: altijd op het einde van de maand, vol of niet */
+function monthCount(y,m){let n=0;const d=new Date(y,m+1,0).getDate();for(let i=1;i<=d;i++){const v=cal.d[dk(new Date(y,m,i))]||'';n+=v.includes('o')+v.includes('a')}return n}
+function checkMonthCard(){
+  if(!KIDS.length||!$('share').hidden)return;
+  const p=new Date(today.getFullYear(),today.getMonth()-1,1),pk=dk(p).slice(0,7);cal.shared=cal.shared||{};
+  if(!cal.shared[pk]&&monthCount(p.getFullYear(),p.getMonth())>0){cal.shared[pk]=1;save();openShare('month',p.getFullYear(),p.getMonth())}
+}
+/* volle kaart: pop-up + Instagram-beeld */
+function monthFull(y,m){const n=new Date(y,m+1,0).getDate();for(let i=1;i<=n;i++){const v=cal.d[dk(new Date(y,m,i))]||'';if(!(v.includes('o')&&v.includes('a')))return false}return true}
+const li=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function fitImg(x,im,X,Y,W,H){if(!im)return;const s=Math.min(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,X+(W-w)/2,Y+(H-h)/2,w,h)}
+let shareCanvas=null,shareKind='month',shareFull=true;
+async function buildCard(kind,y,m,demo){
+  try{await document.fonts.ready}catch(e){}
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#ECF5FE');g.addColorStop(1,'#EEE9F7');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  const [logo,...mons]=await Promise.all(['/img/logo.png',...MONS.map(o=>'/img/m-'+o.f+'.png')].map(li));
+  fitImg(x,logo,60,56,360,128);
+  x.fillStyle='#07356B';x.font='800 60px "Nunito Sans", sans-serif';x.textAlign='right';x.fillText('BuBu',1020,148);fitImg(x,mons[0],720,62,110,110);
+  x.textAlign='center';x.fillStyle='#07356B';x.font='800 76px "Nunito Sans", sans-serif';x.fillText(kind==='month'?(monthFull(y,m)?t('imgMonth'):t('imgMonth2')):t('imgTeeth'),540,320);
+  if(kind==='month'){
+    const first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),pad=(first.getDay()+6)%7;
+    x.font='700 44px "Nunito Sans", sans-serif';x.fillStyle='#1E5FAB';x.fillText(first.toLocaleDateString(t('locale'),{month:'long',year:'numeric'}),540,392);
+    const cw=128,gap=10,X0=(1080-(7*cw+6*gap))/2,Y0=430;
+    for(let i=0;i<n;i++){const p=i+pad,cx=X0+(p%7)*(cw+gap),cy=Y0+Math.floor(p/7)*(cw+gap);x.fillStyle='#ffffff';rr(x,cx,cy,cw,cw,22);x.fill();
+      const d=new Date(y,m,i+1),v=demo?'oa':(cal.d[dk(d)]||'');x.globalAlpha=(v.includes('o')&&v.includes('a'))?1:(v?.35:0);fitImg(x,mons[MONS.indexOf(monOf(d))],cx+10,cy+26,cw-20,cw-32);x.globalAlpha=1;
+      x.fillStyle='#07356B';x.font='700 26px "Nunito Sans", sans-serif';x.textAlign='left';x.fillText(String(i+1),cx+12,cy+32);x.textAlign='center'}
+  }else{
+    fitImg(x,mons[1],340,380,400,460);
+    mons.forEach((im,i)=>fitImg(x,im,90+i*155,880,140,150));
+    x.font='800 120px "Nunito Sans", sans-serif';x.fillStyle='#1E5FAB';x.fillText('20 / 20',540,1130);
+  }
+  x.fillStyle='#07356B';x.font='700 50px "Nunito Sans", sans-serif';x.fillText(IG,540,1270);
+  x.font='400 30px "Nunito Sans", sans-serif';x.fillStyle='rgba(7,53,107,.75)';x.fillText('#BuBu  ·  #babyton',540,1316);
+  return c;
+}
+async function openShare(kind,y,m,demo){
+  shareKind=kind;shareCanvas=await buildCard(kind,y,m,demo);
+  const full=kind==='month'&&!demo&&monthFull(y,m);shareFull=full||kind!=='month';
+  $('shTitle').textContent=kind==='month'?(full?t('shMonthT'):t('shMonthT2',{m:new Date(y,m,1).toLocaleDateString(t('locale'),{month:'long'})})):t('shTeethT');
+  const mn=kind==='month'?new Date(y,m,1).toLocaleDateString(t('locale'),{month:'long'}):'';
+  $('shMsg').textContent=kind==='month'?(full?t('shMonthM',{m:mn.charAt(0).toUpperCase()+mn.slice(1)}):t('shMonthM2',{n:monthCount(y,m)})):t('shTeethM');
+  $('shImg').src=shareCanvas.toDataURL('image/png');$('shImg').alt=$('shTitle').textContent;$('shNote').textContent='';
+  $('share').hidden=false;$('shx').focus();track('share_open',{kind});
+}
+$('shx').addEventListener('click',()=>{$('share').hidden=true});
+$('share').addEventListener('click',e=>{if(e.target.id==='share')$('share').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('share').hidden=true;$('privm').hidden=true}});
+$('shIg').addEventListener('click',async()=>{
+  track('share_click',{kind:shareKind});
+  const cap=shareKind==='month'?(shareFull?t('capMonth'):t('capMonth2')):t('capTeeth');let copied=false;
+  try{await navigator.clipboard.writeText(cap);copied=true}catch(e){}
+  try{const blob=await new Promise(r=>shareCanvas.toBlob(r,'image/png'));const file=new File([blob],'bubu-babyton.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:cap});$('shNote').textContent=copied?t('shCopied'):'';return}}catch(e){}
+  $('shNote').textContent=t('shFallback')+(copied?' '+t('shCopied'):'');
+});
+
+/* kinderen */
+const ageTxt=k=>{const m=ageM(k);return m<24?`${m} ${t('mo')}`:`${Math.floor(m/12)} ${t('yr')}`};
+const kidById=id=>KIDS.find(k=>k.id===id);
+const esc=x=>String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kidLabel=k=>k.n?esc(k.n):ageTxt(k);
+function renderKids(){
+  const k=kidById(ACTIVE);
+  $('kids').innerHTML=k?`<span class="kid" aria-current="true"><img src="/img/m-${k.m}.png" alt=""><span class="kn">${kidLabel(k)}</span>${k.n?`<small>${ageTxt(k)}</small>`:''}</span><button class="btn small other" id="otherKid">${t('otherKid')}</button>`:'';
+  if($('otherKid'))$('otherKid').onclick=openWho;
+  $('agehint').textContent='';
+}
+/* start → taal → wie poetst → app */
+function openWho(){
+  if(tick){stop();exitFull()}
+  fillWho();
+  /* zelfde blauwe startscherm: BuBu staat er al, de namen verschijnen */
+  const st=$('start');st.hidden=false;st.classList.add('go','ready');window.scrollTo(0,0);
+}
+function fillWho(){
+  $('whoT').textContent=t('whoT');$('whoEdit').textContent=t('whoEdit');
+  $('whoList').innerHTML=KIDS.map(k=>`<button class="who-kid" data-k="${k.id}"><img src="/img/m-${k.m}.png" alt=""><span><b>${k.n?esc(k.n):ageTxt(k)}</b>${k.n?`<small>${ageTxt(k)}</small>`:''}</span></button>`).join('');
+}
+function showWhoAfterPing(){openWho();if(!KIDS.length)openKids()}
+function enterApp(){
+  $('start').hidden=true;window.scrollTo(0,0);
+  if(GA_ID&&raw.get('bt-consent',null)===null)setTimeout(()=>{$('cbar').hidden=false},700);
+  setTimeout(checkMonthCard,900);
+}
+$('whoList').addEventListener('click',e=>{const b=e.target.closest('.who-kid');if(!b)return;switchKid(b.dataset.k);enterApp()});
+$('whoEdit').addEventListener('click',openKids);
+$('stLang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('start').classList.contains('go'))return;L=b.dataset.l;raw.set('bt-lang',L);applyLang();
+  /* na de taalkeuze: Bubu vliegt binnen, schrijft BuBu, met geluid (na een tik mag dat op elke gsm) */
+  fillWho();$('start').classList.add('go');try{startSnd.currentTime=0;startSnd.play().catch(()=>{})}catch(e){}initAudio();  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(showWhoAfterPing,rm?300:3050)});
+function switchKid(id){
+  if(tick){stop();left=TOTAL}
+  ACTIVE=id;raw.set('bt-active',id);
+  cal=store.get('bt-cal',null);if(!cal||cal.demo)cal={demo:false,d:{}};
+  teeth=store.get('bt-teeth',{});spit=store.get('bt-spit',null);selT=null;lastPhase=null;
+  film=pickFilm();
+  vy=today.getFullYear();vm=today.getMonth();$('winm').hidden=true;zoneMsg=null;
+  applyLang();
+}
+let draft=[];
+const YEARS=(()=>{const y=new Date().getFullYear();return Array.from({length:8},(_,i)=>y-i)})();
+function openKids(){draft=KIDS.length?KIDS.map(k=>({...k})):[newKid()];renderKm();$('kidsm').hidden=false}
+function newKid(){const used=draft.map(d=>d.m),free=MONS.map(m=>m.f).find(f=>!used.includes(f))||'rood',n=new Date();return {id:'k'+Date.now().toString(36)+Math.floor(Math.random()*99),m:free,y:n.getFullYear()-1,mo:n.getMonth()}}
+function renderKm(){
+  $('kmT').textContent=t('kmT');$('kmI').textContent='';$('kmI').hidden=true;$('kmAdd').textContent=t('kmAdd');$('kmOk').textContent=t('kmOk');$('kmP').textContent=t('kmP');
+  $('kmAdd').hidden=draft.length>=3;
+  $('kmList').innerHTML=draft.map((k,i)=>`<div class="kmrow" data-r="${i}">
+    <div class="kmav" role="group">${MONS.map(m=>`<button data-av="${m.f}" aria-pressed="${k.m===m.f}" aria-label="${m.n}"><img src="/img/m-${m.f}.png" alt=""></button>`).join('')}</div>
+    <input class="kmname" data-f="n" type="text" maxlength="20" autocomplete="off" placeholder="${t('kmName')}" aria-label="${t('kmName')}" value="${esc(k.n)}">
+    <div class="kmdate"><span>${t('kmBorn')}</span><select data-f="mo" aria-label="maand">${t('months').map((mn,j)=>`<option value="${j}"${j===k.mo?' selected':''}>${mn}</option>`).join('')}</select><select data-f="y" aria-label="jaar">${YEARS.map(y=>`<option${y===k.y?' selected':''}>${y}</option>`).join('')}</select>
+    ${draft.length>1?`<button class="kmrm" data-rm="${i}">${t('kmRm')}</button>`:''}</div></div>`).join('');
+}
+$('kmList').addEventListener('click',e=>{const r=e.target.closest('.kmrow');if(!r)return;const i=+r.dataset.r;const av=e.target.closest('[data-av]');if(av){draft[i].m=av.dataset.av;renderKm();return}if(e.target.dataset.rm!==undefined){draft.splice(i,1);renderKm()}});
+$('kmList').addEventListener('change',e=>{const r=e.target.closest('.kmrow');if(!r||e.target.dataset.f==='n')return;draft[+r.dataset.r][e.target.dataset.f]=+e.target.value});
+$('kmList').addEventListener('input',e=>{const r=e.target.closest('.kmrow');if(!r||e.target.dataset.f!=='n')return;draft[+r.dataset.r].n=e.target.value.trim().slice(0,20)});
+$('kmAdd').addEventListener('click',()=>{if(draft.length<3){draft.push(newKid());renderKm()}});
+$('kmOk').addEventListener('click',()=>{
+  const firstTime=!KIDS.length;
+  /* leeftijd gewijzigd: oude filmkeuze laten vallen zodat de nieuwe leeftijd telt */
+  KIDS=draft;raw.set('bt-kids',KIDS);$('kidsm').hidden=true;
+  switchKid(kidById(ACTIVE)?ACTIVE:KIDS[0].id);
+  if(firstTime)enterApp();else openWho();
+});
+
+/* piepende schaduwmonstertjes */
+const EYES={rood:[[43.9,42.9,6.5,11.7],[56,42.7,6.5,11.7]],blauw:[[40.2,37.2,9.3,12],[59.2,37,9,12]],geel:[[19.6,44.9,8.3,12.2],[35.4,44.9,8.1,12]],groen:[[43,38.9,7,12.6],[56.7,38.9,7,12.6]],oranje:[[30.1,32,8.8,11.3],[48.1,31.9,8.8,11.3]],roze:[[40.9,34.7,8.9,11.2],[58.5,34.8,8.9,11.3]]};
+const AR={rood:300/244,blauw:232/300,geel:295/300,groen:300/252,oranje:239/300,roze:237/300};
+let peekBusy=false;
+function peek(){
+  if(peekBusy||document.hidden||!$('share').hidden||!$('kidsm').hidden||!$('start').hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  peekBusy=true;
+  const m=MONS[Math.floor(Math.random()*MONS.length)].f,side=Math.random()<.5?'left':'right',top=Math.round(innerHeight*(.32+Math.random()*.45));
+  const src=`/img/m-${m}.png`,mask=EYES[m].map(([x,y,rx,ry])=>`radial-gradient(ellipse ${rx*1.15}% ${ry*1.15}% at ${x}% ${y}%,#000 92%,transparent 100%)`).join(',');
+  const el=document.createElement('div');el.className='peek';el.setAttribute('aria-hidden','true');
+  el.innerHTML=`<div class="sil" style="--src:url(${src});--ar:${AR[m]}"></div><img class="eyes" src="${src}" alt="" style="-webkit-mask-image:${mask};mask-image:${mask}">`;
+  const tilt=side==='left'?14:-14,out=side==='left'?'translateX(-110%)':'translateX(110%)',inn=side==='left'?'translateX(-30%)':'translateX(30%)';
+  el.style.cssText=`top:${top}px;${side}:0;transform:${out} rotate(${tilt}deg)`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`${inn} rotate(${tilt}deg)`}));
+  setTimeout(()=>el.classList.add('blink'),1500);
+  setTimeout(()=>{el.style.transform=`${out} rotate(${tilt}deg)`},3400);
+  setTimeout(()=>{el.remove();peekBusy=false},4700);
+}
+(function loop(){setTimeout(()=>{peek();loop()},14000+Math.random()*12000)})();
+setTimeout(peek,6000);
+
+/* mail via Brevo: vul het adres van de koppeling in; leeg = sectie verborgen */
+const MAIL_ENDPOINT='';
+if(MAIL_ENDPOINT)$('mailsec').hidden=false;
+/* cookies en privacy */
+const GA_ID=ED==='be'?'G-4657P9LVN4':'';/* vul hier het Google Analytics-ID in (G-XXXXXXX); leeg = nooit laden */
+let consent=raw.get('bt-consent',null);
+function loadGA(){if(!GA_ID||window.gtagLoaded)return;window.gtagLoaded=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{anonymize_ip:true,app_name:'BuBu',content_group:'BuBu app'});const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc)}
+function setConsent(v){consent=v;raw.set('bt-consent',v);$('cbar').hidden=true;if(v)loadGA()}
+$('cYes').addEventListener('click',()=>setConsent(true));$('cNo').addEventListener('click',()=>setConsent(false));
+$('cookieBtn').addEventListener('click',()=>{$('cbar').hidden=false});
+function openPriv(){$('privT').textContent=t('privT');$('privBody').innerHTML=t('privHTML');$('privm').hidden=false;$('privX').focus()}
+$('privBtn').addEventListener('click',openPriv);$('cMore').addEventListener('click',openPriv);
+$('privX').addEventListener('click',()=>{$('privm').hidden=true});
+$('privm').addEventListener('click',e=>{if(e.target.id==='privm')$('privm').hidden=true});
+if(consent)loadGA();
+
+/* taal */
+let renderKidsSoon=false;
+function applyLang(){
+  document.documentElement.lang=L;
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i;if(T[L][k]!==undefined&&typeof T[L][k]==='string'){if(k==='calLegend')el.innerHTML=T[L][k];else el.textContent=T[L][k]}});
+  document.querySelectorAll('#stLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  $('prev').setAttribute('aria-label',t('prevM'));$('next').setAttribute('aria-label',t('nextM'));
+  films();renderCal();renderSeason();renderKids();renderSpit();renderTeeth();renderEv();drawFilm(true);paint();
+}
+
+applyLang();
+const h=location.hash.slice(1);show(TABS.includes(h)?h:'poetsen');
+/* elke start: animatie en taalkeuze, met een zoef van Bubu en een plopje per letter */
+function whoosh(tm,d,vol,f0,f1){if(!noiseBuf)noise(tm,.001,0.0001,1000);const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;src.loop=true;f.type='bandpass';f.Q.value=1.4;
+  f.frequency.setValueAtTime(f0,tm);f.frequency.exponentialRampToValueAtTime(f1,tm+d*.6);f.frequency.exponentialRampToValueAtTime(f0*1.3,tm+d);
+  g.gain.setValueAtTime(.0001,tm);g.gain.exponentialRampToValueAtTime(vol,tm+d*.45);g.gain.exponentialRampToValueAtTime(.0001,tm+d);src.connect(f);f.connect(g);g.connect(ac.destination);src.start(tm);src.stop(tm+d+.05)}
+function plop(tm,m){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(mf(m+5),tm);o.frequency.exponentialRampToValueAtTime(mf(m),tm+.07);
+  g.gain.setValueAtTime(.0001,tm);g.gain.exponentialRampToValueAtTime(.6,tm+.01);g.gain.exponentialRampToValueAtTime(.0001,tm+.3);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+.3)}
+/* het startgeluid als gewoon geluidsbestand: speelt op elke gsm na een tik */
+const startSnd=new Audio('/snd/start.mp3');startSnd.preload='auto';startSnd.setAttribute('playsinline','');
+function splashSound(){
+  const t0=performance.now();
+  const play=()=>{const late=(performance.now()-t0)/1000;if(late>1)return;const s0=ac.currentTime-late;
+    whoosh(Math.max(ac.currentTime,s0+.4),1.5,.6,300,2600);
+    [1.15,1.4,1.65,1.9].forEach((d,i)=>plop(s0+d,[72,76,79,84][i]));
+    whoosh(s0+2.35,.7,.35,500,1800);
+    [84,88,91].forEach((m,i)=>tone(mf(m),s0+3.05+i*.07,.6,'sine',.2))};
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='running')play();else ac.resume().then(()=>{if(ac.state==='running')play()}).catch(()=>{})}catch(e){}
+}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  /* nieuwe versie binnen: één keer herladen, nooit midden in het poetsen */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!tick){reloaded=true;location.reload()}});
+}
+}
+</script>
+</body>
+</html>
