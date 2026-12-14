@@ -63,8 +63,8 @@ Zoek op deze namen:
 - **5 eigen inhoudsopties**, van baby bezighouden tot visueel tellen: Muziekdoosje (0–1), Monster Jacob (1–2), Bubbelbad met Coco (2–3), Tel de tandjes (2–4) en Tellen met monsters (3–6). De app kiest automatisch volgens de leeftijd. "Iets anders kiezen" geldt alleen voor die ene keer.
 - **Onder 2 jaar alleen muziek**, geen video.
 - **YouTube** start alleen via de YouTube-knop, wordt nooit bewaard en gebruikt `youtube-nocookie.com`.
+- **YouTube onder 2 jaar mag blijven:** de YouTube-knop biedt ook kanalen voor 0–1 (Hey Bear Sensory) en 1–2 (Bumba NL). De eigen inhoud blijft onder 2 jaar alleen muziek. (Akkoord Joris, 14/12/2026.)
 - **Privacy:** Google Analytics laadt alleen na toestemming (`bt-consent`), met `anonymize_ip`.
 
 ## Open punten
-- **Privacyverklaring onvolledig.** Er staan nog placeholders in (gemarkeerd met `<span class="ph">`). In NL/FR ontbreken postcode, gemeente en ondernemingsnummer. In EN/ES/TR ontbreken bedrijfsnaam, adres, registratienummer en e-mail. Vul die niet zelf in; vraag de gegevens aan Joris.
-- **YouTube onder 2 jaar.** De YouTube-knop biedt ook kanalen aan voor 0–1 (Hey Bear Sensory) en 1–2 (Bumba NL). Dat botst met "onder 2 jaar alleen muziek". Joris moet bevestigen of dat zo mag blijven.
+- Geen.
