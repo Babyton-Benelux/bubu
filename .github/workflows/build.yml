@@ -1,0 +1,29 @@
+# Bij elke push naar main met een wijziging aan de app:
+# versienummer +1, /world en /tr opnieuw opbouwen, en dat terug op main zetten.
+# GitHub Pages zet daarna vanzelf de nieuwe versie online.
+name: Edities en versie
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'img/**', 'snd/**', 'manifest.webmanifest', 'build-editions.sh']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-editions
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versie verhogen en edities bouwen
+        run: sh build-editions.sh --bump
+      - name: Terugzetten op main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -A sw.js index.html world tr
+          git diff --cached --quiet && exit 0
+          git commit -m "Versie $(sed -nE "s/.*bubu-v([0-9]+).*/\1/p" sw.js) en edities bijgewerkt [automatisch]"
+          git push

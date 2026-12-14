@@ -14,3 +14,12 @@ Poets-, weer- en tandjesapp voor ouders, van Babyton Benelux.
 - Google Analytics-ID: zoek naar `const GA_ID=`.
 - Shoplinks: zoek naar `const SHOP=`.
 - Teksten NL/FR: zoek naar `const T={`.
+
+## Automatisch bij elke wijziging
+Bij elke push naar `main` die de app raakt (index.html, img/, snd/, manifest) doet GitHub Actions
+(`.github/workflows/build.yml`) vanzelf:
+- het versienummer +1 (in `sw.js` en onderaan de app), zodat telefoons de update meteen krijgen;
+- `/world` en `/tr` opnieuw opbouwen uit `index.html` (`build-editions.sh`).
+
+Pas dus enkel `index.html` aan; `world/` en `tr/` nooit met de hand.
+Lokaal testen kan met `sh build-editions.sh` (zonder versie te verhogen).
