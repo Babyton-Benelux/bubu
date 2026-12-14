@@ -14,7 +14,8 @@ Poets-, weer- en tandjesapp voor ouders, van Babyton Benelux. Een gratis marketi
 | `index.html` | De hele app: HTML, CSS en JS in één bestand (±1.600 regels). **Enige bron.** |
 | `world/index.html` | EN/ES-editie. **Gegenereerd**, nooit rechtstreeks aanpassen. |
 | `tr/index.html` | Turkse editie. **Gegenereerd**, nooit rechtstreeks aanpassen. |
-| `build-editions.sh` | Maakt `world/` en `tr/` uit `index.html` (alleen de paden worden aangepast). |
+| `build-editions.sh` | Maakt `world/` en `tr/` uit `index.html` (alleen de paden worden aangepast). Met `--bump` eerst versie +1. |
+| `.github/workflows/build.yml` | Draait `build-editions.sh --bump` bij elke push naar `main` en zet het resultaat terug. |
 | `sw.js` | Service worker voor offline gebruik. Bevat `VERSION`. |
 | `manifest.webmanifest` | App-naam, iconen, kleuren. |
 | `img/` | Logo, iconen, monsters (`m-<kleur>.png`). |
@@ -24,8 +25,8 @@ Poets-, weer- en tandjesapp voor ouders, van Babyton Benelux. Een gratis marketi
 
 ## Werkwijze bij elke wijziging
 1. Pas alleen `index.html` aan (en indien nodig `sw.js`, `manifest.webmanifest` of beelden).
-2. Draai daarna altijd `./build-editions.sh`, zodat `world/` en `tr/` mee zijn.
-3. Verhoog `VERSION` in `sw.js` (bv. `bubu-v63` → `bubu-v64`) bij elke grote wijziging en bij nieuwe of gewijzigde beelden. Anders blijven bestaande gebruikers oude bestanden uit de cache zien.
+2. `world/`, `tr/` en het versienummer doet GitHub Actions (`.github/workflows/build.yml`) vanzelf bij elke push naar `main` die de app raakt: `VERSION` in `sw.js` en `versie N` onderaan gaan +1, en `build-editions.sh` bouwt `world/` en `tr/` opnieuw. Verhoog de versie dus niet met de hand. Lokaal testen van de edities: `sh build-editions.sh` (zonder `--bump`).
+3. Werk op de sessiebranch en zet het daarna ook op `main` (Joris heeft daar akkoord voor gegeven). De Action zet er nog een eigen commit bovenop: haal `main` dus binnen (`git fetch origin main && git merge origin/main`) voor je verder werkt.
 4. Nieuwe of gewijzigde tekst komt in alle vijf de talen in `const T={`: `nl`, `fr`, `en`, `es`, `tr`. `t()` valt terug op `en` en daarna `nl`, dus een ontbrekende vertaling valt niet op. Laat dat niet gebeuren.
 5. Maak per wijziging een aparte commit met een duidelijke Nederlandse omschrijving.
 6. Gebruik geen bundler of framework, en splits het bestand niet op zonder overleg.
