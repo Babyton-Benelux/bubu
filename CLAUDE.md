@@ -67,4 +67,4 @@ Zoek op deze namen:
 - **Privacy:** Google Analytics laadt alleen na toestemming (`bt-consent`), met `anonymize_ip`.
 
 ## Open punten
-- Geen.
+- **Privacyverklaring EN/ES/TR (`/world`, `/tr`).** Bedrijfsnaam, adres, registratienummer en e-mail blijven placeholders (`<span class="ph">`): daar komt later een ander bedrijf. Vul ze niet in met de gegevens van Babyton Benelux; wacht op de gegevens van Joris. NL/FR is ingevuld (Malin Agency Comm.V (Babyton Benelux), Lepelemstraat 32, 8421 Vlissegem, BE 0826.640.928, hello@babyton.be).
